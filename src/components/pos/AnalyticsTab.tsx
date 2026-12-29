@@ -63,6 +63,11 @@ export default function AnalyticsTab({
       barColor: "bg-[#A86420]",
     },
     {
+      label: "Transfer Manual / E-Wallet",
+      amount: analytics.revenueByPaymentMethod.manual_transfer ?? 0,
+      barColor: "bg-amber-600",
+    },
+    {
       label: "Kartu / EDC",
       amount: analytics.revenueByPaymentMethod.card,
       barColor: "bg-emerald-600",

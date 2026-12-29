@@ -650,9 +650,9 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
           paymentProofDataUrl:
             selectedPayMethod === "manual_transfer" ? proofDataUrl : null,
           paymentStatus:
-            selectedPayMethod === "manual_transfer"
-              ? "pending_verification"
-              : "unpaid",
+            selectedPayMethod === "qris"
+              ? "paid"
+              : "pending_verification",
           items: cart.map((line) => ({
             menuItemId: line.item.id,
             quantity: line.quantity,
@@ -2029,15 +2029,25 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                     onClick={handleSubmitOrder}
                     className="mt-3.5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#A86420] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#8C5117] disabled:bg-[#DFD9CC] disabled:text-[#556058]"
                   >
-                    <ChefHat className="h-4 w-4" aria-hidden="true" />
+                    {selectedPayMethod === "qris" ? (
+                      <QrCode className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-4 w-4" aria-hidden="true" />
+                    )}
                     <span>
                       {submitting
-                        ? "Mengirim Pesanan..."
-                        : "Kirim Pesanan ke Barista"}
+                        ? selectedPayMethod === "qris"
+                          ? "Memproses Pembayaran QRIS..."
+                          : "Mengirim Bukti Pembayaran..."
+                        : selectedPayMethod === "qris"
+                        ? `Bayar QRIS · ${formatIDR(cartSummary.total)}`
+                        : `Kirim Bukti & Bayar · ${formatIDR(cartSummary.total)}`}
                     </span>
                   </button>
                   <p className="mt-2 text-center text-[11px] text-[#556058]">
-                    Bayar di kasir setelah pesanan selesai dinikmati.
+                    {selectedPayMethod === "qris"
+                      ? "Pembayaran QRIS otomatis terverifikasi dan langsung masuk ke POS & Laporan Penjualan."
+                      : "Bukti transfer dikirim ke kasir POS untuk verifikasi manual."}
                   </p>
                 </div>
               </motion.div>
