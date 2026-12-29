@@ -1,0 +1,1582 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ChefHat,
+  Clock,
+  Coffee,
+  Home,
+  MapPin,
+  Minus,
+  Plus,
+  QrCode,
+  ReceiptText,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  ShoppingBag,
+  Trash2,
+  UtensilsCrossed,
+  X,
+} from "lucide-react";
+import { MENU_CATEGORIES } from "@/constants/menu";
+import { SIGNATURE_SPOTLIGHT, STORE_INFO } from "@/constants/landing";
+import { formatIDR, formatTime } from "@/lib/format";
+import type {
+  MenuCategory,
+  MenuItem,
+  Order,
+  OrderItemModifiers,
+  OrderStatus,
+  TableWithOrders,
+} from "@/types";
+import ItemCustomizeModal from "./ItemCustomizeModal";
+import TableQrCode from "./TableQrCode";
+
+interface MobileQrAppClientProps {
+  tableId: string;
+}
+
+type AppTab = "home" | "menu" | "orders";
+
+interface CartLine {
+  key: string;
+  item: MenuItem;
+  quantity: number;
+  modifiers?: OrderItemModifiers;
+}
+
+const STORAGE_KEY = "layung_customer_orders";
+const NAME_STORAGE_KEY = "layung_customer_name";
+
+function buildCartKey(itemId: string, modifiers?: OrderItemModifiers): string {
+  return JSON.stringify({
+    itemId,
+    temp: modifiers?.temp ?? "",
+    sugar: modifiers?.sugar ?? "",
+    extraShot: Boolean(modifiers?.extraShot),
+    notes: modifiers?.notes?.trim() ?? "",
+  });
+}
+
+function summarizeModifiers(modifiers?: OrderItemModifiers): string {
+  if (!modifiers) return "";
+  const parts: string[] = [];
+  if (modifiers.temp) parts.push(modifiers.temp);
+  if (modifiers.sugar) parts.push(modifiers.sugar);
+  if (modifiers.extraShot) parts.push("+Extra Shot");
+  return parts.join(" · ");
+}
+
+function loadTrackedIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTrackedIds(ids: string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const unique = Array.from(new Set(ids)).slice(0, 20);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(unique));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const ORDER_STEPS: Array<{ status: OrderStatus; label: string }> = [
+  { status: "pending", label: "Antri" },
+  { status: "preparing", label: "Dibuat" },
+  { status: "ready", label: "Siap" },
+  { status: "completed", label: "Selesai" },
+];
+
+function getStepIndex(status: OrderStatus): number {
+  if (status === "pending") return 0;
+  if (status === "preparing") return 1;
+  if (status === "ready") return 2;
+  if (status === "completed") return 3;
+  return -1;
+}
+
+export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  // Opening splash choreography: "light" -> "dark" -> "done"
+  const [splashStage, setSplashStage] = useState<"light" | "dark" | "done">(
+    prefersReducedMotion ? "done" : "light"
+  );
+  const [splashKey, setSplashKey] = useState(0);
+
+  const [activeTab, setActiveTab] = useState<AppTab>("home");
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [tables, setTables] = useState<TableWithOrders[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedCategory, setSelectedCategory] = useState<MenuCategory | "Semua">("Semua");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [customerName, setCustomerName] = useState("");
+
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [qrSheetOpen, setQrSheetOpen] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [lastOrder, setLastOrder] = useState<Order | null>(null);
+
+  const [trackedIds, setTrackedIds] = useState<string[]>([]);
+  const [trackedOrders, setTrackedOrders] = useState<Order[]>([]);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Run opening animation sequence
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setSplashStage("done");
+      return;
+    }
+    setSplashStage("light");
+    const toDarkTimer = window.setTimeout(() => setSplashStage("dark"), 620);
+    const toDoneTimer = window.setTimeout(() => setSplashStage("done"), 1950);
+    return () => {
+      window.clearTimeout(toDarkTimer);
+      window.clearTimeout(toDoneTimer);
+    };
+  }, [prefersReducedMotion, splashKey]);
+
+  // Restore saved customer name & tracked orders
+  useEffect(() => {
+    setTrackedIds(loadTrackedIds());
+    try {
+      const savedName = window.localStorage.getItem(NAME_STORAGE_KEY);
+      if (savedName) setCustomerName(savedName);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (customerName.trim()) {
+        window.localStorage.setItem(NAME_STORAGE_KEY, customerName.trim());
+      }
+    } catch {
+      // Ignore
+    }
+  }, [customerName]);
+
+  const fetchInitialData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [menuRes, tablesRes] = await Promise.all([
+        fetch("/api/menu?available=true", { cache: "no-store" }),
+        fetch("/api/tables", { cache: "no-store" }),
+      ]);
+      if (!menuRes.ok || !tablesRes.ok) {
+        throw new Error("Gagal memuat menu Layung Coffee. Coba muat ulang.");
+      }
+      const menuData = (await menuRes.json()) as { items: MenuItem[] };
+      const tablesData = (await tablesRes.json()) as { tables: TableWithOrders[] };
+      setMenuItems(menuData.items ?? []);
+      setTables(tablesData.tables ?? []);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Terjadi kendala koneksi ke server."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchInitialData();
+  }, [fetchInitialData]);
+
+  const pollOrders = useCallback(async (ids: string[]) => {
+    if (ids.length === 0) {
+      setTrackedOrders([]);
+      return;
+    }
+    try {
+      const res = await fetch("/api/orders", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { orders: Order[] };
+      const idSet = new Set(ids);
+      setTrackedOrders((data.orders ?? []).filter((o) => idSet.has(o.id)));
+    } catch {
+      // Silent retry next interval
+    }
+  }, []);
+
+  useEffect(() => {
+    void pollOrders(trackedIds);
+    if (trackedIds.length === 0) return;
+    const interval = window.setInterval(() => {
+      void pollOrders(trackedIds);
+    }, 4000);
+    return () => window.clearInterval(interval);
+  }, [trackedIds, pollOrders]);
+
+  useEffect(() => {
+    if (searchOpen) {
+      window.setTimeout(() => searchInputRef.current?.focus(), 60);
+    }
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (cartDrawerOpen) setCartDrawerOpen(false);
+        if (qrSheetOpen) setQrSheetOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cartDrawerOpen, qrSheetOpen]);
+
+  const activeTable = useMemo(
+    () => tables.find((t) => t.id === tableId) ?? null,
+    [tables, tableId]
+  );
+
+  const featuredItems = useMemo(() => {
+    const tagged = menuItems.filter(
+      (item) => item.tag === "Best Seller" || item.tag === "Signature" || item.tag === "Must Try"
+    );
+    return (tagged.length > 0 ? tagged : menuItems).slice(0, 6);
+  }, [menuItems]);
+
+  const categoryCards = useMemo(() => {
+    return MENU_CATEGORIES.map((category) => {
+      const itemsInCat = menuItems.filter((item) => item.category === category);
+      return {
+        category,
+        count: itemsInCat.length,
+        image: itemsInCat[0]?.image ?? "/images/layung-logo.jpg",
+      };
+    }).filter((entry) => entry.count > 0);
+  }, [menuItems]);
+
+  const groupedMenu = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = menuItems.filter((item) => {
+      const matchesCat =
+        selectedCategory === "Semua" || item.category === selectedCategory;
+      const matchesQuery =
+        q.length === 0 ||
+        item.name.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
+      return matchesCat && matchesQuery;
+    });
+
+    const groups: Array<{ category: MenuCategory; items: MenuItem[] }> = [];
+    for (const category of MENU_CATEGORIES) {
+      const items = filtered.filter((item) => item.category === category);
+      if (items.length > 0) {
+        groups.push({ category, items });
+      }
+    }
+    return groups;
+  }, [menuItems, selectedCategory, searchQuery]);
+
+  const itemQuantities = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const line of cart) {
+      map.set(line.item.id, (map.get(line.item.id) ?? 0) + line.quantity);
+    }
+    return map;
+  }, [cart]);
+
+  const addToCart = useCallback(
+    (payload: {
+      item: MenuItem;
+      quantity: number;
+      modifiers?: OrderItemModifiers;
+    }) => {
+      const key = buildCartKey(payload.item.id, payload.modifiers);
+      setCart((prev) => {
+        const idx = prev.findIndex((line) => line.key === key);
+        if (idx >= 0) {
+          return prev.map((line, i) =>
+            i === idx
+              ? { ...line, quantity: line.quantity + payload.quantity }
+              : line
+          );
+        }
+        return [
+          ...prev,
+          {
+            key,
+            item: payload.item,
+            quantity: payload.quantity,
+            modifiers: payload.modifiers,
+          },
+        ];
+      });
+      setSubmitError(null);
+    },
+    []
+  );
+
+  const handleQuickAdd = (item: MenuItem) => {
+    if (item.customizable) {
+      setCustomizingItem(item);
+      return;
+    }
+    addToCart({ item, quantity: 1 });
+  };
+
+  const updateCartQuantity = (key: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((line) =>
+          line.key === key ? { ...line, quantity: line.quantity + delta } : line
+        )
+        .filter((line) => line.quantity > 0)
+    );
+  };
+
+  const removeCartLine = (key: string) => {
+    setCart((prev) => prev.filter((line) => line.key !== key));
+  };
+
+  const handleReorder = (order: Order) => {
+    for (const ordItem of order.items) {
+      const found = menuItems.find((m) => m.id === ordItem.menuItemId);
+      if (found) {
+        addToCart({
+          item: found,
+          quantity: ordItem.quantity,
+          modifiers: ordItem.modifiers,
+        });
+      }
+    }
+    setCartDrawerOpen(true);
+  };
+
+  const cartSummary = useMemo(() => {
+    const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
+    const subtotal = cart.reduce((sum, line) => {
+      const extra =
+        line.item.customizable && line.modifiers?.extraShot
+          ? line.item.extraShotPrice
+          : 0;
+      return sum + (line.item.price + extra) * line.quantity;
+    }, 0);
+    const taxAmount = Math.round(subtotal * 0.1);
+    const total = subtotal + taxAmount;
+    return { itemCount, subtotal, taxAmount, total };
+  }, [cart]);
+
+  const handleSubmitOrder = async () => {
+    if (cart.length === 0 || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "table_qr",
+          tableId,
+          customerName: customerName.trim() || undefined,
+          items: cart.map((line) => ({
+            menuItemId: line.item.id,
+            quantity: line.quantity,
+            modifiers: line.modifiers,
+          })),
+        }),
+      });
+      const data = (await res.json()) as { order?: Order; error?: string };
+      if (!res.ok || !data.order) {
+        throw new Error(data.error ?? "Gagal mengirim pesanan ke barista.");
+      }
+
+      const nextIds = [
+        data.order.id,
+        ...trackedIds.filter((id) => id !== data.order!.id),
+      ];
+      saveTrackedIds(nextIds);
+      setTrackedIds(nextIds);
+      setTrackedOrders((prev) => [
+        data.order!,
+        ...prev.filter((o) => o.id !== data.order!.id),
+      ]);
+      setLastOrder(data.order);
+      setCart([]);
+      setCartDrawerOpen(false);
+      setActiveTab("orders");
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Gagal mengirim pesanan."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const activeOrderCount = useMemo(
+    () =>
+      trackedOrders.filter(
+        (o) => o.status !== "completed" && o.status !== "cancelled"
+      ).length,
+    [trackedOrders]
+  );
+
+  const openMenuCategory = (category: MenuCategory | "Semua") => {
+    setSelectedCategory(category);
+    setActiveTab("menu");
+  };
+
+  return (
+    <div className="min-h-[100dvh] bg-[#F7F5F2] text-[#161514] md:flex md:items-start md:justify-center md:gap-8 md:bg-[#EAE5DD] md:px-6 md:py-8">
+      {/* Mobile Web App Frame (Full-bleed on phones, 412px app shell on desktop) */}
+      <div className="relative mx-auto flex min-h-[100dvh] w-full flex-col bg-[#F7F5F2] md:min-h-[820px] md:h-[min(860px,calc(100dvh-4rem))] md:w-[412px] md:shrink-0 md:overflow-hidden md:rounded-[2.25rem] md:border md:border-[#161514]/15 md:shadow-[0_24px_70px_rgba(22,21,20,0.18)]">
+        {/* Opening Splash Animation Overlay */}
+        <AnimatePresence>
+          {splashStage !== "done" && (
+            <motion.div
+              key={`splash-${splashKey}`}
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.35, ease: "easeOut" } }}
+              className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden md:absolute"
+              aria-label="Memuat Layung Coffee Mobile App"
+            >
+              {/* Light Base Canvas (Stage 1) */}
+              <div className="absolute inset-0 bg-[#F7F5F2]" />
+
+              {/* Dark Espresso Radial Curtain (Stage 2) */}
+              <motion.div
+                initial={{ clipPath: "circle(0% at 50% 50%)" }}
+                animate={{
+                  clipPath:
+                    splashStage === "dark"
+                      ? "circle(150% at 50% 50%)"
+                      : "circle(0% at 50% 50%)",
+                }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 bg-[#161514]"
+              >
+                <div
+                  className="absolute inset-0 opacity-40"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 42%, rgba(217,91,38,0.42), transparent 64%)",
+                  }}
+                />
+              </motion.div>
+
+              {/* Center Brand Emblem */}
+              <motion.div
+                initial={{ scale: 0.86, opacity: 0 }}
+                animate={{
+                  scale: splashStage === "dark" ? 1.04 : 1,
+                  opacity: 1,
+                }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 flex flex-col items-center px-6 text-center"
+              >
+                <div
+                  className={`flex h-24 w-24 items-center justify-center overflow-hidden rounded-[1.75rem] border-2 shadow-lg transition-colors duration-500 ${
+                    splashStage === "dark"
+                      ? "border-[#D95B26]/60 bg-[#161514]"
+                      : "border-[#161514]/15 bg-white"
+                  }`}
+                >
+                  <img
+                    src="/images/layung-logo.jpg"
+                    alt="Logo Layung Coffee Roastery"
+                    width={96}
+                    height={96}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <p
+                  className={`mt-5 font-display text-3xl font-extrabold tracking-[0.14em] uppercase transition-colors duration-500 ${
+                    splashStage === "dark" ? "text-white" : "text-[#161514]"
+                  }`}
+                >
+                  LAYUNG
+                </p>
+                <p
+                  className={`mt-1 font-mono text-[11px] tracking-[0.22em] uppercase transition-colors duration-500 ${
+                    splashStage === "dark" ? "text-white/65" : "text-[#6B655F]"
+                  }`}
+                >
+                  COFFEE ROASTERY
+                </p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{
+                    opacity: splashStage === "dark" ? 1 : 0,
+                    y: splashStage === "dark" ? 0 : 8,
+                  }}
+                  transition={{ duration: 0.35, delay: 0.15 }}
+                  className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 font-mono text-xs font-semibold text-white"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#D95B26]" />
+                  <span>MEJA {tableId}</span>
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Scrollable App Viewport */}
+        <div className="flex-1 overflow-y-auto overscroll-contain pb-40">
+          {/* Compact Sticky App Header */}
+          <header className="sticky top-0 z-20 border-b border-[#E6E1DA] bg-[#F7F5F2]/95 px-4 py-3 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src="/images/layung-logo.jpg"
+                  alt="Logo Layung Coffee"
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 shrink-0 rounded-full border border-[#E6E1DA] object-cover"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center rounded-md bg-[#161514] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-white uppercase">
+                      {tableId}
+                    </span>
+                    <span className="truncate text-xs font-semibold text-[#B84718]">
+                      Dine-In · {activeTable?.zone ?? "Layung Bar"}
+                    </span>
+                  </div>
+                  <h1 className="truncate font-display text-lg leading-tight font-extrabold tracking-tight text-[#161514] uppercase">
+                    Layung Coffee Roastery
+                  </h1>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setQrSheetOpen(true)}
+                aria-label={`Tampilkan QR Code Meja ${tableId}`}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E6E1DA] bg-white text-[#161514] transition hover:border-[#161514] active:scale-95"
+              >
+                <QrCode className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          {/* Loading & Error States */}
+          {loading ? (
+            <div className="space-y-4 px-4 pt-5" aria-busy="true">
+              <div className="h-36 animate-pulse rounded-3xl bg-[#E6E1DA]/70" />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="h-24 animate-pulse rounded-2xl bg-[#E6E1DA]/60" />
+                <div className="h-24 animate-pulse rounded-2xl bg-[#E6E1DA]/60" />
+              </div>
+              <div className="space-y-3 pt-2">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-24 animate-pulse rounded-2xl bg-white"
+                  />
+                ))}
+              </div>
+            </div>
+          ) : error ? (
+            <div className="px-4 pt-8">
+              <div className="rounded-3xl border border-red-200 bg-white p-6 text-center">
+                <AlertCircle className="mx-auto h-9 w-9 text-red-600" />
+                <p className="mt-3 text-sm font-bold text-[#161514]">
+                  Menu Belum Dapat Dimuat
+                </p>
+                <p className="mt-1 text-xs text-[#6B655F]">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => void fetchInitialData()}
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#161514] px-5 py-2.5 text-xs font-semibold text-white"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  <span>Coba Lagi</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* TAB 1: BERANDA */}
+              {activeTab === "home" && (
+                <div className="space-y-6 px-4 pt-4">
+                  {/* Editorial Hero Banner */}
+                  <section className="relative overflow-hidden rounded-3xl bg-[#161514] p-6 text-white">
+                    <img
+                      src="/images/layung/lt1-indoor-1.jpg"
+                      alt="Suasana bar Layung Coffee Roastery"
+                      width={600}
+                      height={360}
+                      fetchPriority="high"
+                      className="absolute inset-0 h-full w-full object-cover opacity-30"
+                    />
+                    <div className="relative z-10">
+                      <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F28C5E] uppercase">
+                        MEJA {tableId} · {activeTable?.zone ?? "ARCAMANIK"}
+                      </p>
+                      <h2 className="mt-2 font-display text-3xl leading-[1.04] font-extrabold tracking-[-0.02em] uppercase">
+                        {SIGNATURE_SPOTLIGHT.title}
+                      </h2>
+                      <p className="mt-2 line-clamp-2 max-w-[42ch] text-xs leading-relaxed text-white/85">
+                        {SIGNATURE_SPOTLIGHT.description}
+                      </p>
+                      <div className="mt-6 flex items-center justify-between gap-4">
+                        <span className="font-mono text-sm font-bold text-[#F7F5F2]">
+                          {SIGNATURE_SPOTLIGHT.price}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openMenuCategory(MENU_CATEGORIES[0] ?? "Semua")}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#C84E1B] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#AD4114] active:scale-95"
+                        >
+                          <span>Pesan Sekarang</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Guest Greeting & Name Card */}
+                  <section className="rounded-2xl border border-[#E6E1DA] bg-white p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-medium text-[#5C5650]">
+                          Selamat datang di Layung
+                        </p>
+                        <p className="mt-1 text-sm font-bold text-[#161514]">
+                          {customerName.trim()
+                            ? `Hai, ${customerName.trim()}!`
+                            : "Pesan langsung tanpa antri di kasir"}
+                        </p>
+                      </div>
+                      <span className="rounded-xl bg-[#F7F5F2] px-3 py-1.5 font-mono text-xs font-bold text-[#161514]">
+                        {tableId}
+                      </span>
+                    </div>
+                    <div className="mt-4">
+                      <label htmlFor="mobile-guest-name" className="sr-only">
+                        Nama Pemesan
+                      </label>
+                      <input
+                        id="mobile-guest-name"
+                        type="text"
+                        maxLength={40}
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        placeholder="Isi nama Anda (opsional, untuk panggilan barista)"
+                        className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-2.5 text-sm text-[#161514] placeholder:text-[#5C5650] focus:border-[#B84718] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  </section>
+
+                  {/* Quick Category Picker (Inspired by 00:05) */}
+                  <section>
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-display text-xl font-bold tracking-tight text-[#161514] uppercase">
+                        Mau Pesan Apa Hari Ini?
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => openMenuCategory("Semua")}
+                        className="min-h-[44px] px-1 text-xs font-semibold text-[#B84718] hover:underline"
+                      >
+                        Lihat Semua
+                      </button>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      {categoryCards.slice(0, 4).map((entry) => (
+                        <button
+                          key={entry.category}
+                          type="button"
+                          onClick={() => openMenuCategory(entry.category)}
+                          className="group flex min-h-[88px] items-center gap-3 rounded-2xl border border-[#E6E1DA] bg-white p-3.5 text-left transition hover:border-[#B84718]/50 active:scale-[0.98]"
+                        >
+                          <img
+                            src={entry.image}
+                            alt={entry.category}
+                            width={56}
+                            height={56}
+                            className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-[#161514]">
+                              {entry.category}
+                            </p>
+                            <p className="mt-1 font-mono text-[11px] text-[#5C5650]">
+                              {entry.count} menu
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Rekomendasi Barista */}
+                  <section>
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-display text-xl font-bold tracking-tight text-[#161514] uppercase">
+                        Pilihan Barista
+                      </h2>
+                      <span className="font-mono text-xs text-[#5C5650]">
+                        {featuredItems.length} item
+                      </span>
+                    </div>
+                    <div className="mt-3 space-y-3">
+                      {featuredItems.map((item) => {
+                        const qty = itemQuantities.get(item.id) ?? 0;
+                        return (
+                          <article
+                            key={item.id}
+                            className="flex items-center gap-4 rounded-2xl border border-[#E6E1DA] bg-white p-4"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setCustomizingItem(item)}
+                              className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#F7F5F2]"
+                              aria-label={`Lihat detail ${item.name}`}
+                            >
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                width={80}
+                                height={80}
+                                className="h-full w-full object-cover"
+                              />
+                              {item.tag && (
+                                <span className="absolute top-1 left-1 rounded-md bg-[#161514]/88 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">
+                                  {item.tag}
+                                </span>
+                              )}
+                            </button>
+
+                            <div className="min-w-0 flex-1">
+                              <button
+                                type="button"
+                                onClick={() => setCustomizingItem(item)}
+                                className="block w-full text-left"
+                              >
+                                <h3 className="truncate text-sm font-bold text-[#161514]">
+                                  {item.name}
+                                </h3>
+                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#5C5650]">
+                                  {item.description}
+                                </p>
+                              </button>
+                              <div className="mt-3 flex items-center justify-between gap-2">
+                                <span className="font-mono text-sm font-bold text-[#161514]">
+                                  {formatIDR(item.price)}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleQuickAdd(item)}
+                                  aria-label={`Tambah ${item.name} ke keranjang`}
+                                  className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
+                                >
+                                  <Plus className="h-5 w-5" aria-hidden="true" />
+                                  {qty > 0 && (
+                                    <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#161514] px-1 font-mono text-[10px] font-bold text-white">
+                                      {qty}
+                                    </span>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  {/* Compact Store Info */}
+                  <section className="rounded-2xl border border-[#E6E1DA] bg-white p-4 text-xs text-[#6B655F]">
+                    <div className="flex items-start gap-2.5">
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#D95B26]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-semibold text-[#161514]">
+                          {STORE_INFO.brandFullName}
+                        </p>
+                        <p className="mt-0.5">{STORE_INFO.address}</p>
+                        <p className="mt-0.5 font-mono text-[11px]">
+                          Buka setiap hari · {STORE_INFO.hoursShort}
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* TAB 2: MENU (Inspired by 00:19 - 00:24) */}
+              {activeTab === "menu" && (
+                <div>
+                  {/* Sticky Category Pills + Search Button */}
+                  <div className="sticky top-[61px] z-10 border-b border-[#E6E1DA] bg-[#F7F5F2]/95 px-4 py-2.5 backdrop-blur-md">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="flex flex-1 items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]"
+                        role="tablist"
+                        aria-label="Filter kategori menu"
+                      >
+                        {(["Semua", ...MENU_CATEGORIES] as const).map((cat) => {
+                          const active = selectedCategory === cat;
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => setSelectedCategory(cat)}
+                              className={`min-h-[40px] shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                                active
+                                  ? "border-[#161514] bg-[#161514] text-white"
+                                  : "border-[#E6E1DA] bg-white text-[#161514] hover:border-[#161514]/40"
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchOpen((prev) => !prev);
+                          if (searchOpen) setSearchQuery("");
+                        }}
+                        aria-label={searchOpen ? "Tutup pencarian menu" : "Cari menu"}
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${
+                          searchOpen
+                            ? "border-[#D95B26] bg-[#D95B26] text-white"
+                            : "border-[#E6E1DA] bg-white text-[#161514]"
+                        }`}
+                      >
+                        {searchOpen ? (
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Search className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+
+                    {searchOpen && (
+                      <div className="mt-2.5">
+                        <label htmlFor="mobile-menu-search" className="sr-only">
+                          Cari kopi atau pastry
+                        </label>
+                        <input
+                          ref={searchInputRef}
+                          id="mobile-menu-search"
+                          type="search"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Cari kopi, matcha, pastry..."
+                          className="w-full rounded-xl border border-[#E6E1DA] bg-white px-3.5 py-2.5 text-sm text-[#161514] placeholder:text-[#6B655F] focus:border-[#D95B26] focus:outline-none"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Categorized Menu Feed */}
+                  <div className="space-y-6 px-4 pt-4">
+                    {groupedMenu.length === 0 ? (
+                      <div className="rounded-3xl border border-dashed border-[#E6E1DA] bg-white px-5 py-12 text-center">
+                        <Coffee className="mx-auto h-9 w-9 text-[#6B655F]/50" />
+                        <p className="mt-3 text-sm font-bold text-[#161514]">
+                          Menu tidak ditemukan
+                        </p>
+                        <p className="mt-1 text-xs text-[#6B655F]">
+                          Coba kata kunci lain atau pilih kategori Semua.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCategory("Semua");
+                            setSearchQuery("");
+                          }}
+                          className="mt-4 min-h-[44px] rounded-xl bg-[#161514] px-4 py-2 text-xs font-semibold text-white"
+                        >
+                          Reset Filter
+                        </button>
+                      </div>
+                    ) : (
+                      groupedMenu.map((group) => (
+                        <section key={group.category}>
+                          <div className="flex items-baseline justify-between">
+                            <h2 className="font-display text-xl font-bold tracking-tight text-[#161514] uppercase">
+                              {group.category}
+                            </h2>
+                            <span className="font-mono text-xs text-[#6B655F]">
+                              {group.items.length} item
+                            </span>
+                          </div>
+
+                          <div className="mt-3 divide-y divide-[#E6E1DA] overflow-hidden rounded-2xl border border-[#E6E1DA] bg-white">
+                            {group.items.map((item) => {
+                              const qty = itemQuantities.get(item.id) ?? 0;
+                              return (
+                                <article
+                                  key={item.id}
+                                  className="flex items-center gap-4 p-4"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setCustomizingItem(item)}
+                                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#F7F5F2]"
+                                    aria-label={`Kustomisasi ${item.name}`}
+                                  >
+                                    <img
+                                      src={item.image}
+                                      alt={item.name}
+                                      width={80}
+                                      height={80}
+                                      className="h-full w-full object-cover"
+                                    />
+                                    {item.tag && (
+                                      <span className="absolute top-1 left-1 rounded-md bg-[#161514]/88 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">
+                                        {item.tag}
+                                      </span>
+                                    )}
+                                  </button>
+
+                                  <div className="min-w-0 flex-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => setCustomizingItem(item)}
+                                      className="block w-full text-left"
+                                    >
+                                      <h3 className="truncate text-sm font-bold text-[#161514]">
+                                        {item.name}
+                                      </h3>
+                                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#5C5650]">
+                                        {item.description}
+                                      </p>
+                                    </button>
+
+                                    <div className="mt-3 flex items-center justify-between gap-2">
+                                      <div>
+                                        <span className="font-mono text-sm font-bold text-[#161514]">
+                                          {formatIDR(item.price)}
+                                        </span>
+                                        {item.customizable && (
+                                          <span className="ml-2 text-[11px] font-medium text-[#5C5650]">
+                                            Bisa custom
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleQuickAdd(item)}
+                                        aria-label={`Tambah ${item.name} ke keranjang`}
+                                        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
+                                      >
+                                        <Plus className="h-5 w-5" aria-hidden="true" />
+                                        {qty > 0 && (
+                                          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#161514] px-1 font-mono text-[10px] font-bold text-white">
+                                            {qty}
+                                          </span>
+                                        )}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </article>
+                              );
+                            })}
+                          </div>
+                        </section>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: PESANAN (Inspired by 00:12 - 00:13) */}
+              {activeTab === "orders" && (
+                <div className="space-y-4 px-4 pt-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-display text-2xl font-bold tracking-tight text-[#161514] uppercase">
+                        Pesanan Saya
+                      </h2>
+                      <p className="text-xs text-[#6B655F]">
+                        Status diperbarui otomatis setiap 4 detik
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void pollOrders(trackedIds)}
+                      aria-label="Segarkan status pesanan"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E1DA] bg-white text-[#161514]"
+                    >
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {lastOrder && (
+                    <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-950">
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold">
+                          Pesanan #{lastOrder.orderNumber} diterima bar!
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-emerald-800">
+                          Barista kami segera menyiapkan pesanan untuk Meja {tableId}.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLastOrder(null)}
+                        aria-label="Tutup banner konfirmasi"
+                        className="rounded-lg p-1 text-emerald-700"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  {trackedOrders.length === 0 ? (
+                    <div className="rounded-3xl border border-dashed border-[#E6E1DA] bg-white px-6 py-12 text-center">
+                      <ReceiptText className="mx-auto h-10 w-10 text-[#6B655F]/45" />
+                      <p className="mt-3 text-sm font-bold text-[#161514]">
+                        Belum ada pesanan aktif
+                      </p>
+                      <p className="mt-1 text-xs text-[#6B655F]">
+                        Pesanan yang Anda kirim dari Meja {tableId} akan tampil
+                        secara langsung di sini.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("menu")}
+                        className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D95B26] px-5 py-2.5 text-xs font-semibold text-white"
+                      >
+                        <Coffee className="h-4 w-4" aria-hidden="true" />
+                        <span>Lihat Daftar Menu</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {trackedOrders.map((order) => {
+                        const stepIdx = getStepIndex(order.status);
+                        const isCancelled = order.status === "cancelled";
+
+                        return (
+                          <article
+                            key={order.id}
+                            className="rounded-2xl border border-[#E6E1DA] bg-white p-4"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-xs font-bold text-[#161514]">
+                                    #{order.orderNumber}
+                                  </span>
+                                  <span className="text-[11px] text-[#6B655F]">
+                                    {formatTime(order.createdAt)}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-xs text-[#6B655F]">
+                                  Dine-In · Meja {order.tableNumber ?? tableId}
+                                </p>
+                              </div>
+
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                                  isCancelled
+                                    ? "bg-red-50 text-red-700"
+                                    : order.status === "completed"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-[#D95B26]/12 text-[#D95B26]"
+                                }`}
+                              >
+                                {isCancelled
+                                  ? "Dibatalkan"
+                                  : ORDER_STEPS[Math.max(stepIdx, 0)]?.label}
+                              </span>
+                            </div>
+
+                            {!isCancelled && (
+                              <div className="mt-3.5 grid grid-cols-4 gap-1.5">
+                                {ORDER_STEPS.map((step, idx) => {
+                                  const reached = idx <= stepIdx;
+                                  return (
+                                    <div key={step.status} className="space-y-1">
+                                      <div
+                                        className={`h-1.5 rounded-full ${
+                                          reached ? "bg-[#D95B26]" : "bg-[#E6E1DA]"
+                                        }`}
+                                      />
+                                      <p
+                                        className={`text-[10px] font-semibold ${
+                                          reached
+                                            ? "text-[#161514]"
+                                            : "text-[#6B655F]/70"
+                                        }`}
+                                      >
+                                        {step.label}
+                                      </p>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            <ul className="mt-3.5 space-y-1 border-t border-[#E6E1DA] pt-3 text-xs">
+                              {order.items.map((ordItem, idx) => (
+                                <li
+                                  key={`${order.id}-${idx}`}
+                                  className="flex items-center justify-between gap-2"
+                                >
+                                  <span className="truncate text-[#161514]">
+                                    <strong className="font-mono">
+                                      {ordItem.quantity}x
+                                    </strong>{" "}
+                                    {ordItem.name}
+                                  </span>
+                                  <span className="shrink-0 font-mono text-[#6B655F]">
+                                    {formatIDR(ordItem.lineTotal)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+
+                            <div className="mt-3 flex items-center justify-between border-t border-[#E6E1DA] pt-3">
+                              <div>
+                                <p className="text-[11px] text-[#6B655F]">
+                                  Total (+PB1 10%)
+                                </p>
+                                <p className="font-mono text-sm font-bold text-[#161514]">
+                                  {formatIDR(order.total)}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleReorder(order)}
+                                className="min-h-[40px] rounded-full border border-[#161514] px-4 py-1.5 text-xs font-semibold text-[#161514] transition hover:bg-[#161514] hover:text-white"
+                              >
+                                Beli Lagi
+                              </button>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Floating Cart Bar (above Bottom Nav) */}
+        <AnimatePresence>
+          {cartSummary.itemCount > 0 && !cartDrawerOpen && (
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-x-0 bottom-[80px] z-30 px-4 md:absolute"
+            >
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(true)}
+                className="flex min-h-[54px] w-full items-center justify-between rounded-2xl bg-[#161514] px-4 py-3 text-white shadow-lg transition hover:bg-[#22201E] active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 min-w-8 items-center justify-center rounded-xl bg-[#D95B26] px-2 font-mono text-xs font-bold text-white">
+                    {cartSummary.itemCount}
+                  </span>
+                  <div className="text-left">
+                    <p className="text-xs font-bold">Lihat Keranjang</p>
+                    <p className="text-[11px] text-white/70">
+                      Meja {tableId} · Sudah termasuk PB1
+                    </p>
+                  </div>
+                </div>
+                <span className="font-mono text-sm font-bold text-[#F7F5F2]">
+                  {formatIDR(cartSummary.total)}
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Bottom Tab Bar Navigation */}
+        <nav
+          aria-label="Navigasi Aplikasi Meja"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6E1DA] bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:absolute"
+        >
+          <div className="grid grid-cols-3 gap-1">
+            {[
+              { id: "home" as const, label: "Beranda", icon: Home },
+              { id: "menu" as const, label: "Menu", icon: UtensilsCrossed },
+              { id: "orders" as const, label: "Pesanan", icon: Clock },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-semibold transition ${
+                    active
+                      ? "bg-[#C84E1B]/12 text-[#B84718]"
+                      : "text-[#5C5650] hover:text-[#161514]"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                  {tab.id === "orders" && activeOrderCount > 0 && (
+                    <span className="absolute top-1.5 right-6 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D95B26] px-1 font-mono text-[9px] font-bold text-white">
+                      {activeOrderCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Bottom-Sheet Cart Drawer */}
+        <AnimatePresence>
+          {cartDrawerOpen && (
+            <div
+              className="fixed inset-0 z-40 flex items-end justify-center bg-[#161514]/60 md:absolute"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Keranjang Pesanan"
+              onClick={() => setCartDrawerOpen(false)}
+            >
+              <motion.div
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "100%" }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="flex max-h-[86%] w-full flex-col rounded-t-3xl bg-white shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-[#E6E1DA] px-5 py-4">
+                  <div>
+                    <h2 className="font-display text-xl font-bold tracking-tight text-[#161514] uppercase">
+                      Keranjang · Meja {tableId}
+                    </h2>
+                    <p className="text-xs text-[#6B655F]">
+                      {cartSummary.itemCount} item dipilih
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCartDrawerOpen(false)}
+                    aria-label="Tutup keranjang"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514]"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+                  <div>
+                    <label
+                      htmlFor="drawer-customer-name"
+                      className="mb-1 block text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase"
+                    >
+                      Nama Pemesan (Opsional)
+                    </label>
+                    <input
+                      id="drawer-customer-name"
+                      type="text"
+                      maxLength={40}
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Contoh: Raka"
+                      className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  {cart.length === 0 ? (
+                    <div className="py-10 text-center text-xs text-[#6B655F]">
+                      Keranjang masih kosong.
+                    </div>
+                  ) : (
+                    <ul className="space-y-2.5">
+                      {cart.map((line) => {
+                        const extra =
+                          line.item.customizable && line.modifiers?.extraShot
+                            ? line.item.extraShotPrice
+                            : 0;
+                        const lineTotal =
+                          (line.item.price + extra) * line.quantity;
+                        const modText = summarizeModifiers(line.modifiers);
+
+                        return (
+                          <li
+                            key={line.key}
+                            className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2]/60 p-3.5"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-bold text-[#161514]">
+                                  {line.item.name}
+                                </p>
+                                {modText && (
+                                  <p className="mt-0.5 text-xs text-[#6B655F]">
+                                    {modText}
+                                  </p>
+                                )}
+                                {line.modifiers?.notes && (
+                                  <p className="mt-0.5 text-xs italic text-[#D95B26]">
+                                    Catatan: {line.modifiers.notes}
+                                  </p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeCartLine(line.key)}
+                                aria-label={`Hapus ${line.item.name}`}
+                                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B655F] hover:bg-red-50 hover:text-red-600"
+                              >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <div className="mt-2.5 flex items-center justify-between">
+                              <div className="flex items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-white p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartQuantity(line.key, -1)}
+                                  aria-label={`Kurangi ${line.item.name}`}
+                                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#161514] hover:bg-[#F7F5F2]"
+                                >
+                                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                <span className="min-w-6 text-center font-mono text-xs font-bold">
+                                  {line.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartQuantity(line.key, 1)}
+                                  aria-label={`Tambah ${line.item.name}`}
+                                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#161514] hover:bg-[#F7F5F2]"
+                                >
+                                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                              <span className="font-mono text-sm font-bold text-[#161514]">
+                                {formatIDR(lineTotal)}
+                              </span>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="border-t border-[#E6E1DA] bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <div className="space-y-1 text-xs">
+                    <div className="flex justify-between text-[#6B655F]">
+                      <span>Subtotal</span>
+                      <span className="font-mono font-medium text-[#161514]">
+                        {formatIDR(cartSummary.subtotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#6B655F]">
+                      <span>PB1 (10%)</span>
+                      <span className="font-mono font-medium text-[#161514]">
+                        {formatIDR(cartSummary.taxAmount)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-t border-[#E6E1DA] pt-2 text-sm font-bold text-[#161514]">
+                      <span>Total Bayar</span>
+                      <span className="font-mono text-[#D95B26]">
+                        {formatIDR(cartSummary.total)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {submitError && (
+                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={cart.length === 0 || submitting}
+                    onClick={handleSubmitOrder}
+                    className="mt-3.5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D95B26] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#BF4C1C] disabled:bg-[#E6E1DA] disabled:text-[#6B655F]"
+                  >
+                    <ChefHat className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {submitting
+                        ? "Mengirim Pesanan..."
+                        : "Kirim Pesanan ke Barista"}
+                    </span>
+                  </button>
+                  <p className="mt-2 text-center text-[11px] text-[#6B655F]">
+                    Bayar di kasir setelah pesanan selesai dinikmati.
+                  </p>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Mobile QR Share Sheet */}
+        <AnimatePresence>
+          {qrSheetOpen && (
+            <div
+              className="fixed inset-0 z-40 flex items-end justify-center bg-[#161514]/60 md:absolute"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`QR Code Meja ${tableId}`}
+              onClick={() => setQrSheetOpen(false)}
+            >
+              <motion.div
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "100%" }}
+                transition={{ duration: 0.22 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full rounded-t-3xl bg-[#F7F5F2] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h2 className="font-display text-xl font-bold tracking-tight uppercase">
+                      QR Meja {tableId}
+                    </h2>
+                    <p className="text-xs text-[#6B655F]">
+                      Scan pakai kamera HP untuk langsung pesan dari meja ini
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setQrSheetOpen(false)}
+                    aria-label="Tutup modal QR"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#161514]"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+                <TableQrCode
+                  tableId={tableId}
+                  zone={activeTable?.zone}
+                  size={200}
+                />
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Desktop Companion Panel: Real Scannable QR + Table Switcher + Replay Intro */}
+      <aside className="hidden w-[340px] shrink-0 space-y-4 md:block">
+        <div className="rounded-3xl border border-[#E6E1DA] bg-white p-6 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-[#D95B26]/12 px-3 py-1 font-mono text-[11px] font-bold text-[#D95B26] uppercase">
+              Mode QR Mobile App
+            </span>
+            <button
+              type="button"
+              onClick={() => setSplashKey((prev) => prev + 1)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#161514]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Putar Intro</span>
+            </button>
+          </div>
+
+          <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#161514] uppercase">
+            Scan QR Meja {tableId}
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[#6B655F]">
+            Arahkan kamera HP Anda ke QR code di bawah untuk langsung membuka
+            tampilan mobile pemesanan Meja {tableId}.
+          </p>
+
+          <div className="mt-5">
+            <TableQrCode
+              tableId={tableId}
+              zone={activeTable?.zone}
+              size={210}
+            />
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-[#E6E1DA] bg-white p-5 shadow-xs">
+          <p className="font-mono text-[11px] font-bold tracking-wider text-[#6B655F] uppercase">
+            Ganti Preview Meja (T01 - T12)
+          </p>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {Array.from({ length: 12 }, (_, idx) => {
+              const code = `T${String(idx + 1).padStart(2, "0")}`;
+              const isCurrent = code === tableId;
+              return (
+                <Link
+                  key={code}
+                  href={`/table/${code}`}
+                  className={`flex min-h-[40px] items-center justify-center rounded-xl border font-mono text-xs font-bold transition ${
+                    isCurrent
+                      ? "border-[#D95B26] bg-[#D95B26] text-white"
+                      : "border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]"
+                  }`}
+                >
+                  {code}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 border-t border-[#E6E1DA] pt-3.5">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B655F] hover:text-[#161514]"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Kembali ke Website Layung Coffee</span>
+            </Link>
+          </div>
+        </div>
+      </aside>
+
+      {/* Item Customization Modal */}
+      <ItemCustomizeModal
+        item={customizingItem}
+        onClose={() => setCustomizingItem(null)}
+        onConfirm={addToCart}
+      />
+    </div>
+  );
+}
