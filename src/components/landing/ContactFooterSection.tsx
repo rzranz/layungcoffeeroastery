@@ -69,8 +69,15 @@ export function ContactFooterSection() {
         {/* Giant Subtle Watermark */}
         <div
           aria-hidden="true"
-          className="mt-14 overflow-hidden select-none text-center"
+          className="mt-14 flex flex-col items-center overflow-hidden select-none text-center"
         >
+          <img
+            src="/images/layung-logo.jpg"
+            alt=""
+            width={160}
+            height={160}
+            className="mb-4 h-24 w-24 object-contain grayscale invert contrast-200 brightness-125 mix-blend-screen opacity-[0.06] sm:h-32 sm:w-32 md:h-40 md:w-40"
+          />
           <p className="font-display text-[clamp(2.5rem,10vw,8rem)] leading-[0.9] font-extrabold uppercase tracking-tight text-white/[0.06]">
             LAYUNG COFFEE
           </p>
