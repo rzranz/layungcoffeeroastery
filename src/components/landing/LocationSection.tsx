@@ -5,29 +5,29 @@ export function LocationSection() {
   return (
     <section
       id="lokasi"
-      className="border-t border-[#E6E1DA] bg-white py-20 sm:py-28"
+      className="border-t border-[#DFD9CC] bg-white py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D95B26]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A86420]">
               LOKASI &amp; FASILITAS
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-[#161514] sm:text-6xl">
+            <h2 className="mt-3 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-6xl">
               MAMPIR KE ARCAMANIK, BANDUNG.
             </h2>
 
-            <div className="mt-7 space-y-4 border-y border-[#E6E1DA] py-6">
+            <div className="mt-7 space-y-4 border-y border-[#DFD9CC] py-6">
               <div className="flex items-start gap-3">
                 <MapPin
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#D95B26]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#A86420]"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#6B655F]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#556058]">
                     Alamat Kedai &amp; Roastery
                   </p>
-                  <p className="mt-1 text-sm font-medium leading-relaxed text-[#161514]">
+                  <p className="mt-1 text-sm font-medium leading-relaxed text-[#1E2822]">
                     {STORE_INFO.address}
                   </p>
                 </div>
@@ -35,14 +35,14 @@ export function LocationSection() {
 
               <div className="flex items-start gap-3">
                 <Clock
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#D95B26]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#A86420]"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#6B655F]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#556058]">
                     Jam Operasional
                   </p>
-                  <p className="mt-1 text-sm font-medium text-[#161514]">
+                  <p className="mt-1 text-sm font-medium text-[#1E2822]">
                     {STORE_INFO.hours}
                   </p>
                 </div>
@@ -50,15 +50,15 @@ export function LocationSection() {
             </div>
 
             <div className="mt-6">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6B655F]">
-                <Sparkles className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#556058]">
+                <Sparkles className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                 Fasilitas Tersedia
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {LOCATION_AMENITIES.map((amenity) => (
                   <span
                     key={amenity}
-                    className="rounded-full border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-1.5 text-xs font-semibold text-[#161514]"
+                    className="rounded-full border border-[#DFD9CC] bg-[#F5F2EB] px-3.5 py-1.5 text-xs font-semibold text-[#1E2822]"
                   >
                     {amenity}
                   </span>
@@ -71,7 +71,7 @@ export function LocationSection() {
                 href={STORE_INFO.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#161514] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#D95B26]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1E2822] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#A86420]"
               >
                 <Navigation className="h-4 w-4" aria-hidden="true" />
                 Buka Google Maps
@@ -80,7 +80,7 @@ export function LocationSection() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-[2rem] border border-[#E6E1DA] bg-[#F7F5F2] shadow-sm">
+            <div className="overflow-hidden rounded-[2rem] border border-[#DFD9CC] bg-[#F5F2EB] shadow-sm">
               <iframe
                 title="Peta Lokasi Layung Coffee Roastery Arcamanik Bandung"
                 src={STORE_INFO.mapsEmbedUrl}

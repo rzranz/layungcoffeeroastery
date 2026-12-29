@@ -17,12 +17,12 @@ export function MembershipSection() {
   const remaining = Math.max(0, TOTAL_STAMPS - stamps);
 
   return (
-    <section className="bg-[#F7F5F2] pb-20 sm:pb-28">
+    <section className="bg-[#F5F2EB] pb-20 sm:pb-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="overflow-hidden rounded-[2rem] bg-[#161514] p-7 text-white sm:p-10 lg:p-14">
+        <div className="overflow-hidden rounded-[2rem] bg-[#1E2822] p-7 text-white sm:p-10 lg:p-14">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#F28C5E]">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#E3A857]">
                 <Gift className="h-3.5 w-3.5" aria-hidden="true" />
                 LAYUNG SUNSET MEMBER
               </p>
@@ -38,7 +38,7 @@ export function MembershipSection() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href="/menu"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#C84E1B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#AD4114]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#A86420] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8C5117]"
                 >
                   Lihat Menu Minuman
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -50,10 +50,10 @@ export function MembershipSection() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-white/15 bg-gradient-to-br from-[#2A2521] via-[#1E1C1A] to-[#D95B26]/30 p-6 shadow-2xl sm:p-8">
+              <div className="rounded-3xl border border-white/15 bg-gradient-to-br from-[#2A2521] via-[#1E1C1A] to-[#A86420]/30 p-6 shadow-2xl sm:p-8">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D95B26]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A86420]">
                       LAYUNG SUNSET CARD
                     </p>
                     <p className="mt-1 font-display text-3xl font-extrabold uppercase tracking-wider text-white">
@@ -78,8 +78,8 @@ export function MembershipSection() {
                         aria-pressed={filled}
                         className={`flex aspect-square flex-col items-center justify-center rounded-2xl border transition-all ${
                           filled
-                            ? "border-[#D95B26] bg-[#D95B26] text-white shadow-md"
-                            : "border-dashed border-white/25 bg-[#161514]/50 text-white/45 hover:border-white/50 hover:text-white/80"
+                            ? "border-[#A86420] bg-[#A86420] text-white shadow-md"
+                            : "border-dashed border-white/25 bg-[#1E2822]/50 text-white/45 hover:border-white/50 hover:text-white/80"
                         }`}
                       >
                         {isRewardSlot ? (

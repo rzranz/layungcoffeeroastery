@@ -4,7 +4,7 @@ import { CONTACT_ROWS, STORE_INFO } from "@/constants/landing";
 
 export function ContactFooterSection() {
   return (
-    <footer className="border-t border-[#E6E1DA] bg-[#161514] pt-20 pb-10 text-white">
+    <footer className="border-t border-[#DFD9CC] bg-[#1E2822] pt-20 pb-10 text-white">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="flex items-start gap-4">
@@ -16,7 +16,7 @@ export function ContactFooterSection() {
               className="mt-1 h-14 w-14 shrink-0 rounded-2xl border border-white/15 object-cover"
             />
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D95B26]">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E3A857]">
                 HUBUNGI &amp; KUNJUNGI KAMI
               </p>
               <h2 className="mt-2 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-white sm:text-6xl">
@@ -47,7 +47,7 @@ export function ContactFooterSection() {
                     href={row.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#D95B26] transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E3A857] transition-colors hover:text-white"
                   >
                     {row.actionLabel}
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function ContactFooterSection() {
                 ) : (
                   <Link
                     href={row.href}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#D95B26] transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E3A857] transition-colors hover:text-white"
                   >
                     {row.actionLabel}
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

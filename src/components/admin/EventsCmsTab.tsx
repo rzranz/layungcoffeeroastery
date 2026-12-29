@@ -135,7 +135,7 @@ export default function EventsCmsTab({
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className="h-44 animate-pulse rounded-2xl border border-[#E6E1DA] bg-white p-5"
+            className="h-44 animate-pulse rounded-2xl border border-[#DFD9CC] bg-white p-5"
           />
         ))}
       </div>
@@ -145,7 +145,7 @@ export default function EventsCmsTab({
   return (
     <div className="space-y-5">
       {/* Header & Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E1DA] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFD9CC] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           {FILTER_OPTIONS.map((option) => {
             const active = statusFilter === option.id;
@@ -156,8 +156,8 @@ export default function EventsCmsTab({
                 onClick={() => setStatusFilter(option.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "bg-[#161514] text-white"
-                    : "border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#D95B26]"
+                    ? "bg-[#1E2822] text-white"
+                    : "border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#A86420]"
                 }`}
               >
                 <span>{option.label}</span>
@@ -165,7 +165,7 @@ export default function EventsCmsTab({
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
                     active
                       ? "bg-white/20 text-white"
-                      : "bg-white text-[#6B655F]"
+                      : "bg-white text-[#556058]"
                   }`}
                 >
                   {counts[option.id]}
@@ -177,7 +177,7 @@ export default function EventsCmsTab({
 
         <Link
           href="/events"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1DA] px-3 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#D95B26] hover:text-[#D95B26]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] px-3 py-1.5 text-xs font-semibold text-[#1E2822] transition hover:border-[#A86420] hover:text-[#A86420]"
         >
           <span>Halaman Formulir Event</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,16 +196,16 @@ export default function EventsCmsTab({
 
       {/* Empty State */}
       {filteredBookings.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E1DA] bg-white px-6 py-14 text-center">
-          <Calendar className="h-10 w-10 text-[#6B655F]/50" aria-hidden="true" />
-          <p className="mt-3 text-base font-bold text-[#161514]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#DFD9CC] bg-white px-6 py-14 text-center">
+          <Calendar className="h-10 w-10 text-[#556058]/50" aria-hidden="true" />
+          <p className="mt-3 text-base font-bold text-[#1E2822]">
             {bookings.length === 0
               ? "Belum ada pengajuan event masuk"
               : `Tidak ada pengajuan dengan status ${
                   FILTER_OPTIONS.find((f) => f.id === statusFilter)?.label ?? ""
                 }`}
           </p>
-          <p className="mt-1 max-w-md text-xs text-[#6B655F]">
+          <p className="mt-1 max-w-md text-xs text-[#556058]">
             {bookings.length === 0
               ? "Semua pengajuan reservasi komunitas, meeting kantor, dan private event dari halaman publik akan tercatat otomatis di sini."
               : "Coba ubah filter status di atas untuk melihat pengajuan lainnya."}
@@ -213,7 +213,7 @@ export default function EventsCmsTab({
           {bookings.length === 0 ? (
             <Link
               href="/events"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#D95B26] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#BF4C1C]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#A86420] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8C5117]"
             >
               <span>Buka Halaman Event (/events)</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -222,7 +222,7 @@ export default function EventsCmsTab({
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
-              className="mt-4 rounded-xl bg-[#161514] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#D95B26]"
+              className="mt-4 rounded-xl bg-[#1E2822] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A86420]"
             >
               Tampilkan Semua Pengajuan
             </button>
@@ -238,12 +238,12 @@ export default function EventsCmsTab({
             return (
               <article
                 key={booking.id}
-                className="rounded-2xl border border-[#E6E1DA] bg-white p-5 transition hover:border-[#D95B26]/40"
+                className="rounded-2xl border border-[#DFD9CC] bg-white p-5 transition hover:border-[#A86420]/40"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E6E1DA] pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DFD9CC] pb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-[#161514] px-2.5 py-1 font-mono text-xs font-bold text-white">
+                      <span className="rounded-lg bg-[#1E2822] px-2.5 py-1 font-mono text-xs font-bold text-white">
                         #{booking.bookingCode}
                       </span>
                       <span
@@ -251,17 +251,17 @@ export default function EventsCmsTab({
                       >
                         {meta.label}
                       </span>
-                      <span className="text-xs text-[#6B655F]">
+                      <span className="text-xs text-[#556058]">
                         Diajukan {formatDateTime(booking.createdAt)}
                       </span>
                     </div>
-                    <h3 className="mt-2 text-lg font-bold text-[#161514]">
+                    <h3 className="mt-2 text-lg font-bold text-[#1E2822]">
                       {booking.organizationName}
                     </h3>
-                    <p className="text-xs font-medium text-[#6B655F]">
-                      PIC: <span className="text-[#161514]">{booking.picName}</span>{" "}
+                    <p className="text-xs font-medium text-[#556058]">
+                      PIC: <span className="text-[#1E2822]">{booking.picName}</span>{" "}
                       · Jenis Acara:{" "}
-                      <span className="text-[#161514]">{booking.eventType}</span>
+                      <span className="text-[#1E2822]">{booking.eventType}</span>
                     </p>
                   </div>
 
@@ -280,53 +280,53 @@ export default function EventsCmsTab({
 
                 {/* Details Grid */}
                 <div className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-xl bg-[#F7F5F2] p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#6B655F]">
-                      <Calendar className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+                  <div className="rounded-xl bg-[#F5F2EB] p-3">
+                    <p className="flex items-center gap-1.5 font-semibold text-[#556058]">
+                      <Calendar className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                       <span>Jadwal Acara</span>
                     </p>
-                    <p className="mt-1 font-semibold text-[#161514]">
+                    <p className="mt-1 font-semibold text-[#1E2822]">
                       {booking.eventDate}
                     </p>
-                    <p className="text-[#6B655F]">
+                    <p className="text-[#556058]">
                       Mulai {booking.startTime} · Durasi {booking.durationHours} jam
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#F7F5F2] p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#6B655F]">
-                      <Users className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+                  <div className="rounded-xl bg-[#F5F2EB] p-3">
+                    <p className="flex items-center gap-1.5 font-semibold text-[#556058]">
+                      <Users className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                       <span>Kapasitas & Area</span>
                     </p>
-                    <p className="mt-1 font-semibold text-[#161514]">
+                    <p className="mt-1 font-semibold text-[#1E2822]">
                       {booking.guestCount} Tamu
                     </p>
-                    <p className="flex items-center gap-1 text-[#6B655F]">
+                    <p className="flex items-center gap-1 text-[#556058]">
                       <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span className="truncate">{booking.preferredSpace}</span>
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#F7F5F2] p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#6B655F]">
-                      <Utensils className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+                  <div className="rounded-xl bg-[#F5F2EB] p-3">
+                    <p className="flex items-center gap-1.5 font-semibold text-[#556058]">
+                      <Utensils className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                       <span>Paket Katering</span>
                     </p>
-                    <p className="mt-1 font-semibold text-[#161514]">
+                    <p className="mt-1 font-semibold text-[#1E2822]">
                       {booking.cateringPackage}
                     </p>
-                    <p className="text-[#6B655F]">Sesuai permintaan PIC</p>
+                    <p className="text-[#556058]">Sesuai permintaan PIC</p>
                   </div>
 
-                  <div className="rounded-xl bg-[#F7F5F2] p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#6B655F]">
-                      <Phone className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+                  <div className="rounded-xl bg-[#F5F2EB] p-3">
+                    <p className="flex items-center gap-1.5 font-semibold text-[#556058]">
+                      <Phone className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                       <span>Kontak PIC</span>
                     </p>
-                    <p className="mt-1 font-mono font-semibold text-[#161514]">
+                    <p className="mt-1 font-mono font-semibold text-[#1E2822]">
                       {booking.phone}
                     </p>
-                    <p className="flex items-center gap-1 truncate text-[#6B655F]">
+                    <p className="flex items-center gap-1 truncate text-[#556058]">
                       <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         {booking.email || "Tidak dicantumkan"}
@@ -336,8 +336,8 @@ export default function EventsCmsTab({
                 </div>
 
                 {booking.notes && (
-                  <div className="mt-3 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2]/50 px-3.5 py-2.5 text-xs text-[#161514]">
-                    <span className="font-semibold text-[#6B655F]">
+                  <div className="mt-3 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB]/50 px-3.5 py-2.5 text-xs text-[#1E2822]">
+                    <span className="font-semibold text-[#556058]">
                       Catatan Tambahan:{" "}
                     </span>
                     <span>{booking.notes}</span>
@@ -345,8 +345,8 @@ export default function EventsCmsTab({
                 )}
 
                 {/* Action Bar */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E1DA] pt-3.5">
-                  <p className="flex items-center gap-1.5 text-[11px] text-[#6B655F]">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD9CC] pt-3.5">
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#556058]">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Terakhir diperbarui: {formatDateTime(booking.updatedAt)}</span>
                   </p>
@@ -370,7 +370,7 @@ export default function EventsCmsTab({
                       onClick={() =>
                         void handleUpdateStatus(booking.id, "completed")
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#161514] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#2A2826] disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E2822] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#2A2826] disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Selesai</span>

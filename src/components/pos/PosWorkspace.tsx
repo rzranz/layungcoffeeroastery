@@ -120,9 +120,9 @@ export default function PosWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F5F2] pb-12 text-[#161514]">
+    <div className="min-h-screen bg-[#F5F2EB] pb-12 text-[#1E2822]">
       {/* Top Operational Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#161514] text-[#F7F5F2]">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#1E2822] text-[#F5F2EB]">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -174,7 +174,7 @@ export default function PosWorkspace() {
                 href="/order"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
               >
-                <QrCode className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+                <QrCode className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                 <span>Pesan Meja</span>
               </Link>
 
@@ -182,7 +182,7 @@ export default function PosWorkspace() {
                 href="/admin"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#D95B26]" aria-hidden="true" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
                 <span>CMS</span>
               </Link>
             </div>
@@ -203,7 +203,7 @@ export default function PosWorkspace() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     active
-                      ? "bg-[#D95B26] text-white"
+                      ? "bg-[#A86420] text-white"
                       : "bg-white/5 text-white/75 hover:bg-white/10 hover:text-white"
                   }`}
                 >
@@ -213,8 +213,8 @@ export default function PosWorkspace() {
                     <span
                       className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                         active
-                          ? "bg-white text-[#D95B26]"
-                          : "bg-[#D95B26] text-white"
+                          ? "bg-white text-[#A86420]"
+                          : "bg-[#A86420] text-white"
                       }`}
                     >
                       {tab.badge}

@@ -202,19 +202,19 @@ export default function TableVerifyGate() {
   const zones: Array<"Indoor" | "Bar" | "Outdoor"> = ["Indoor", "Bar", "Outdoor"];
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F5F2] text-[#161514]">
-      <header className="sticky top-0 z-20 border-b border-[#E6E1DA] bg-[#F7F5F2]/95 backdrop-blur-md">
+    <div className="min-h-[100dvh] bg-[#F5F2EB] text-[#1E2822]">
+      <header className="sticky top-0 z-20 border-b border-[#DFD9CC] bg-[#F5F2EB]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
               aria-label="Kembali ke beranda Layung Coffee"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E1DA] bg-white text-[#161514] transition hover:border-[#161514]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DFD9CC] bg-white text-[#1E2822] transition hover:border-[#1E2822]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div>
-              <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#B84718] uppercase">
+              <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#8F5318] uppercase">
                 Verifikasi Meja
               </p>
               <h1 className="font-display text-2xl leading-none font-extrabold uppercase">
@@ -225,7 +225,7 @@ export default function TableVerifyGate() {
 
           <Link
             href="/menu"
-            className="inline-flex min-h-[44px] items-center rounded-full border border-[#E6E1DA] bg-white px-4 py-2 text-xs font-semibold text-[#161514] transition hover:border-[#161514]"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-[#DFD9CC] bg-white px-4 py-2 text-xs font-semibold text-[#1E2822] transition hover:border-[#1E2822]"
           >
             Lihat Menu
           </Link>
@@ -239,7 +239,7 @@ export default function TableVerifyGate() {
               <h2 className="font-display text-4xl leading-[0.98] font-extrabold uppercase tracking-tight sm:text-5xl">
                 Pilih Nomor Meja Anda
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#5C5650] sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#556058] sm:text-base">
                 Pilih meja tempat Anda duduk, lalu lakukan konfirmasi dengan
                 memindai QR code yang tertera di meja tersebut agar pesanan
                 terkirim tepat ke meja Anda.
@@ -251,11 +251,11 @@ export default function TableVerifyGate() {
                 const zoneTables = tables.filter((t) => t.zone === zone);
                 return (
                   <section key={zone}>
-                    <div className="flex items-baseline justify-between border-b border-[#E6E1DA] pb-2">
+                    <div className="flex items-baseline justify-between border-b border-[#DFD9CC] pb-2">
                       <h3 className="font-display text-xl font-bold uppercase tracking-tight">
                         Area {zone}
                       </h3>
-                      <span className="font-mono text-xs text-[#5C5650]">
+                      <span className="font-mono text-xs text-[#556058]">
                         {zoneTables.length} meja
                       </span>
                     </div>
@@ -270,22 +270,22 @@ export default function TableVerifyGate() {
                             setScannerError(null);
                             setMismatchTableId(null);
                           }}
-                          className="group flex min-h-[96px] flex-col items-start justify-between rounded-2xl border border-[#E6E1DA] bg-white p-4 text-left transition hover:border-[#C84E1B] hover:shadow-xs active:scale-[0.98]"
+                          className="group flex min-h-[96px] flex-col items-start justify-between rounded-2xl border border-[#DFD9CC] bg-white p-4 text-left transition hover:border-[#A86420] hover:shadow-xs active:scale-[0.98]"
                         >
                           <div className="flex w-full items-center justify-between">
-                            <span className="font-mono text-lg font-bold text-[#161514]">
+                            <span className="font-mono text-lg font-bold text-[#1E2822]">
                               {table.tableNumber}
                             </span>
                             <QrCode
-                              className="h-4 w-4 text-[#5C5650] transition group-hover:text-[#C84E1B]"
+                              className="h-4 w-4 text-[#556058] transition group-hover:text-[#A86420]"
                               aria-hidden="true"
                             />
                           </div>
                           <div className="mt-2">
-                            <p className="text-xs font-semibold text-[#161514]">
+                            <p className="text-xs font-semibold text-[#1E2822]">
                               Area {table.zone}
                             </p>
-                            <p className="text-[11px] text-[#5C5650]">
+                            <p className="text-[11px] text-[#556058]">
                               Kapasitas {table.capacity} kursi
                             </p>
                           </div>
@@ -307,15 +307,15 @@ export default function TableVerifyGate() {
                 setMismatchTableId(null);
                 setScannerError(null);
               }}
-              className="mb-5 inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#5C5650] hover:text-[#161514]"
+              className="mb-5 inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#556058] hover:text-[#1E2822]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Ganti Pilihan Meja</span>
             </button>
 
-            <div className="grid grid-cols-1 gap-6 rounded-3xl border border-[#E6E1DA] bg-white p-6 shadow-xs md:grid-cols-12 sm:p-8">
+            <div className="grid grid-cols-1 gap-6 rounded-3xl border border-[#DFD9CC] bg-white p-6 shadow-xs md:grid-cols-12 sm:p-8">
               <div className="space-y-4 md:col-span-7">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-[#B84718] uppercase">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-[#8F5318] uppercase">
                   <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                   <span>
                     Meja {selectedTable.tableNumber} · Area {selectedTable.zone}
@@ -325,7 +325,7 @@ export default function TableVerifyGate() {
                 <h2 className="font-display text-3xl leading-[1.02] font-extrabold uppercase sm:text-4xl">
                   Silakan Scan Barcode Meja {selectedTable.tableNumber}
                 </h2>
-                <p className="text-sm leading-relaxed text-[#5C5650]">
+                <p className="text-sm leading-relaxed text-[#556058]">
                   Untuk memastikan pesanan masuk ke meja yang tepat, pindai QR
                   code yang tertempel di Meja {selectedTable.tableNumber}. Setelah
                   terverifikasi, Anda langsung diarahkan ke tampilan aplikasi
@@ -354,7 +354,7 @@ export default function TableVerifyGate() {
                     <button
                       type="button"
                       onClick={() => router.push(`/table/${mismatchTableId}`)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#161514] px-4 py-2 text-xs font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1E2822] px-4 py-2 text-xs font-semibold text-white"
                     >
                       <span>Lanjut Pesan di Meja {mismatchTableId}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -371,7 +371,7 @@ export default function TableVerifyGate() {
 
                 {scannerOpen ? (
                   <div className="space-y-3">
-                    <div className="relative overflow-hidden rounded-2xl border border-[#161514] bg-[#161514]">
+                    <div className="relative overflow-hidden rounded-2xl border border-[#1E2822] bg-[#1E2822]">
                       <video
                         ref={videoRef}
                         playsInline
@@ -379,13 +379,13 @@ export default function TableVerifyGate() {
                         className="aspect-square w-full object-cover"
                       />
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div className="h-48 w-48 rounded-2xl border-2 border-[#D95B26]" />
+                        <div className="h-48 w-48 rounded-2xl border-2 border-[#A86420]" />
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={stopScanner}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-2.5 text-xs font-semibold text-[#161514]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-4 py-2.5 text-xs font-semibold text-[#1E2822]"
                     >
                       <StopCircle className="h-4 w-4" aria-hidden="true" />
                       <span>Tutup Kamera Scanner</span>
@@ -396,7 +396,7 @@ export default function TableVerifyGate() {
                     <button
                       type="button"
                       onClick={() => void startScanner()}
-                      className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#C84E1B] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#AD4114]"
+                      className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#A86420] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#8C5117]"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" />
                       <span>Buka Kamera Scan QR</span>
@@ -404,7 +404,7 @@ export default function TableVerifyGate() {
 
                     <Link
                       href={`/table/${selectedTable.id}`}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-3 text-xs font-semibold text-[#161514] transition hover:border-[#161514]"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-4 py-3 text-xs font-semibold text-[#1E2822] transition hover:border-[#1E2822]"
                     >
                       <span>Simulasi Meja {selectedTable.tableNumber}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -413,8 +413,8 @@ export default function TableVerifyGate() {
                 )}
               </div>
 
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-5 md:col-span-5">
-                <p className="mb-3 text-center font-mono text-[11px] font-bold tracking-wider text-[#5C5650] uppercase">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-5 md:col-span-5">
+                <p className="mb-3 text-center font-mono text-[11px] font-bold tracking-wider text-[#556058] uppercase">
                   QR Meja {selectedTable.tableNumber}
                 </p>
                 <TableQrCode
@@ -423,7 +423,7 @@ export default function TableVerifyGate() {
                   size={176}
                   showActions={false}
                 />
-                <p className="mt-3 text-center text-[11px] leading-relaxed text-[#5C5650]">
+                <p className="mt-3 text-center text-[11px] leading-relaxed text-[#556058]">
                   Atau scan QR ini langsung memakai kamera HP Anda.
                 </p>
               </div>

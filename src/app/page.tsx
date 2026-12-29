@@ -9,7 +9,7 @@ import { ContactFooterSection } from "@/components/landing/ContactFooterSection"
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#F7F5F2] text-[#161514]">
+    <div className="min-h-screen bg-[#F5F2EB] text-[#1E2822]">
       <LandingNavbar />
       <main>
         <HeroSection />

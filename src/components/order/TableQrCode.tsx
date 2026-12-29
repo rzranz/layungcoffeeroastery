@@ -40,7 +40,7 @@ export default function TableQrCode({
       margin: 2,
       errorCorrectionLevel: "M",
       color: {
-        dark: "#161514",
+        dark: "#1E2822",
         light: "#FFFFFF",
       },
     })
@@ -77,15 +77,15 @@ export default function TableQrCode({
     if (!ctx) return;
 
     // Warm paper card background
-    ctx.fillStyle = "#F7F5F2";
+    ctx.fillStyle = "#F5F2EB";
     ctx.fillRect(0, 0, cardW, cardH);
 
     // Top dark espresso header
-    ctx.fillStyle = "#161514";
+    ctx.fillStyle = "#1E2822";
     ctx.fillRect(0, 0, cardW, 180);
 
     // Accent bar
-    ctx.fillStyle = "#D95B26";
+    ctx.fillStyle = "#A86420";
     ctx.fillRect(0, 180, cardW, 10);
 
     // Brand text
@@ -93,7 +93,7 @@ export default function TableQrCode({
     ctx.textAlign = "center";
     ctx.font = "700 40px sans-serif";
     ctx.fillText("LAYUNG COFFEE ROASTERY", cardW / 2, 86);
-    ctx.fillStyle = "#D95B26";
+    ctx.fillStyle = "#A86420";
     ctx.font = "600 22px sans-serif";
     ctx.fillText("SCAN UNTUK PESAN DARI MEJA", cardW / 2, 134);
 
@@ -103,7 +103,7 @@ export default function TableQrCode({
     const qrY = 230;
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(qrX, qrY, qrBoxSize, qrBoxSize);
-    ctx.strokeStyle = "#E6E1DA";
+    ctx.strokeStyle = "#DFD9CC";
     ctx.lineWidth = 4;
     ctx.strokeRect(qrX, qrY, qrBoxSize, qrBoxSize);
 
@@ -112,17 +112,17 @@ export default function TableQrCode({
       ctx.drawImage(img, qrX + 20, qrY + 20, qrBoxSize - 40, qrBoxSize - 40);
 
       // Table label
-      ctx.fillStyle = "#161514";
+      ctx.fillStyle = "#1E2822";
       ctx.font = "800 54px sans-serif";
       ctx.fillText(`MEJA ${tableId}`, cardW / 2, 768);
 
       if (zone) {
-        ctx.fillStyle = "#6B655F";
+        ctx.fillStyle = "#556058";
         ctx.font = "600 24px sans-serif";
         ctx.fillText(`Area ${zone} · Arcamanik, Bandung`, cardW / 2, 814);
       }
 
-      ctx.fillStyle = "#6B655F";
+      ctx.fillStyle = "#556058";
       ctx.font = "500 18px monospace";
       ctx.fillText(targetUrl, cardW / 2, 868);
 
@@ -137,7 +137,7 @@ export default function TableQrCode({
   return (
     <div className="flex flex-col items-center">
       <div
-        className={`flex items-center justify-center rounded-2xl border border-[#E6E1DA] bg-white ${
+        className={`flex items-center justify-center rounded-2xl border border-[#DFD9CC] bg-white ${
           compact ? "p-2" : "p-3.5 shadow-xs"
         }`}
       >
@@ -152,7 +152,7 @@ export default function TableQrCode({
           />
         ) : (
           <div
-            className="animate-pulse rounded-lg bg-[#E6E1DA]/60"
+            className="animate-pulse rounded-lg bg-[#DFD9CC]/60"
             style={{ width: size, height: size }}
             aria-label="Membuat QR code"
           />
@@ -160,7 +160,7 @@ export default function TableQrCode({
       </div>
 
       {showUrl && (
-        <p className="mt-2.5 max-w-full truncate font-mono text-[11px] text-[#6B655F]">
+        <p className="mt-2.5 max-w-full truncate font-mono text-[11px] text-[#556058]">
           {targetUrl}
         </p>
       )}
@@ -171,7 +171,7 @@ export default function TableQrCode({
             type="button"
             onClick={handleDownload}
             disabled={!dataUrl}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#161514] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2C2A28] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1E2822] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2C2A28] disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Unduh PNG</span>
@@ -180,7 +180,7 @@ export default function TableQrCode({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-white px-4 py-2 text-xs font-semibold text-[#161514] transition hover:border-[#161514]/40"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-white px-4 py-2 text-xs font-semibold text-[#1E2822] transition hover:border-[#1E2822]/40"
           >
             {copied ? (
               <>
@@ -198,7 +198,7 @@ export default function TableQrCode({
           {showOpenLink && (
             <Link
               href={`/table/${tableId}`}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-white px-4 py-2 text-xs font-semibold text-[#161514] transition hover:border-[#161514]/40"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-white px-4 py-2 text-xs font-semibold text-[#1E2822] transition hover:border-[#1E2822]/40"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Buka</span>

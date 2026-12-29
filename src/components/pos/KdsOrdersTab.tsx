@@ -43,7 +43,7 @@ function statusBadge(status: OrderStatus): { label: string; className: string } 
     case "ready":
       return { label: "Siap Saji", className: "bg-emerald-100 text-emerald-900" };
     case "completed":
-      return { label: "Selesai", className: "bg-[#E6E1DA] text-[#161514]" };
+      return { label: "Selesai", className: "bg-[#DFD9CC] text-[#1E2822]" };
     case "cancelled":
       return { label: "Dibatalkan", className: "bg-red-100 text-red-800" };
   }
@@ -196,7 +196,7 @@ export default function KdsOrdersTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E6E1DA] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#DFD9CC] bg-white p-4">
         <div className="flex flex-wrap gap-2">
           {FILTERS.map((f) => {
             const active = filter === f.id;
@@ -207,14 +207,14 @@ export default function KdsOrdersTab({
                 onClick={() => setFilter(f.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "bg-[#161514] text-white"
-                    : "border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]/30"
+                    ? "bg-[#1E2822] text-white"
+                    : "border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#1E2822]/30"
                 }`}
               >
                 <span>{f.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                    active ? "bg-white/20 text-white" : "bg-white text-[#6B655F]"
+                    active ? "bg-white/20 text-white" : "bg-white text-[#556058]"
                   }`}
                 >
                   {counts[f.id]}
@@ -237,17 +237,17 @@ export default function KdsOrdersTab({
           {Array.from({ length: 3 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-60 animate-pulse rounded-3xl border border-[#E6E1DA] bg-white"
+              className="h-60 animate-pulse rounded-3xl border border-[#DFD9CC] bg-white"
             />
           ))}
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#E6E1DA] bg-white px-6 py-16 text-center">
-          <ChefHat className="h-10 w-10 text-[#6B655F]/40" />
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#DFD9CC] bg-white px-6 py-16 text-center">
+          <ChefHat className="h-10 w-10 text-[#556058]/40" />
           <h3 className="mt-3 font-display text-2xl font-bold uppercase">
             Belum Ada Antrean
           </h3>
-          <p className="mt-1 max-w-sm text-sm text-[#6B655F]">
+          <p className="mt-1 max-w-sm text-sm text-[#556058]">
             Pesanan masuk dari QR Meja maupun Kasir POS akan langsung tampil di
             sini secara otomatis.
           </p>
@@ -267,26 +267,26 @@ export default function KdsOrdersTab({
             return (
               <article
                 key={order.id}
-                className="flex flex-col rounded-3xl border border-[#E6E1DA] bg-white p-4 shadow-2xs"
+                className="flex flex-col rounded-3xl border border-[#DFD9CC] bg-white p-4 shadow-2xs"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E6E1DA] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#DFD9CC] pb-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-base font-bold text-[#161514]">
+                      <span className="font-mono text-base font-bold text-[#1E2822]">
                         #{order.orderNumber}
                       </span>
                       <span
                         className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
                           isQr
-                            ? "bg-[#D95B26] text-white"
-                            : "bg-[#161514] text-white"
+                            ? "bg-[#A86420] text-white"
+                            : "bg-[#1E2822] text-white"
                         }`}
                       >
                         {sourceText}
                       </span>
                     </div>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6B655F]">
-                      <span className="font-semibold text-[#161514]">
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#556058]">
+                      <span className="font-semibold text-[#1E2822]">
                         {order.customerName}
                       </span>
                       <span>·</span>
@@ -336,26 +336,26 @@ export default function KdsOrdersTab({
                     return (
                       <li
                         key={`${order.id}-${item.menuItemId}-${idx}`}
-                        className="rounded-xl bg-[#F7F5F2] px-3 py-2"
+                        className="rounded-xl bg-[#F5F2EB] px-3 py-2"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-semibold text-[#161514]">
-                            <span className="font-mono text-[#D95B26]">
+                          <span className="font-semibold text-[#1E2822]">
+                            <span className="font-mono text-[#A86420]">
                               {item.quantity}x
                             </span>{" "}
                             {item.name}
                           </span>
-                          <span className="shrink-0 font-mono font-semibold text-[#161514]">
+                          <span className="shrink-0 font-mono font-semibold text-[#1E2822]">
                             {formatIDR(item.lineTotal)}
                           </span>
                         </div>
                         {mods && (
-                          <p className="mt-0.5 text-[11px] text-[#6B655F]">
+                          <p className="mt-0.5 text-[11px] text-[#556058]">
                             {mods}
                           </p>
                         )}
                         {item.modifiers?.notes && (
-                          <p className="mt-0.5 text-[11px] font-medium text-[#D95B26]">
+                          <p className="mt-0.5 text-[11px] font-medium text-[#A86420]">
                             Catatan: {item.modifiers.notes}
                           </p>
                         )}
@@ -364,10 +364,10 @@ export default function KdsOrdersTab({
                   })}
                 </ul>
 
-                <div className="border-t border-[#E6E1DA] pt-3">
+                <div className="border-t border-[#DFD9CC] pt-3">
                   <div className="mb-3 flex items-center justify-between text-xs">
-                    <span className="text-[#6B655F]">Total (+PB1 10%)</span>
-                    <span className="font-mono text-sm font-bold text-[#161514]">
+                    <span className="text-[#556058]">Total (+PB1 10%)</span>
+                    <span className="font-mono text-sm font-bold text-[#1E2822]">
                       {formatIDR(order.total)}
                     </span>
                   </div>
@@ -378,7 +378,7 @@ export default function KdsOrdersTab({
                         type="button"
                         disabled={isBusy}
                         onClick={() => updateOrderStatus(order.id, "preparing")}
-                        className="flex-1 rounded-xl bg-[#161514] px-3 py-2 text-xs font-semibold text-white hover:bg-[#22201E] disabled:opacity-50"
+                        className="flex-1 rounded-xl bg-[#1E2822] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2B3830] disabled:opacity-50"
                       >
                         Mulai Buat
                       </button>
@@ -389,7 +389,7 @@ export default function KdsOrdersTab({
                         type="button"
                         disabled={isBusy}
                         onClick={() => updateOrderStatus(order.id, "ready")}
-                        className="flex-1 rounded-xl bg-[#D95B26] px-3 py-2 text-xs font-semibold text-white hover:bg-[#BF4C1C] disabled:opacity-50"
+                        className="flex-1 rounded-xl bg-[#A86420] px-3 py-2 text-xs font-semibold text-white hover:bg-[#8C5117] disabled:opacity-50"
                       >
                         Siap Saji
                       </button>
@@ -450,7 +450,7 @@ export default function KdsOrdersTab({
                           setPayError(null);
                           setPayingOrder(order);
                         }}
-                        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#D95B26] px-3 py-2.5 text-xs font-bold text-white transition hover:bg-[#BF4C1C]"
+                        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#A86420] px-3 py-2.5 text-xs font-bold text-white transition hover:bg-[#8C5117]"
                       >
                         <Banknote className="h-4 w-4" />
                         <span>Bayar Sekarang ({formatIDR(order.total)})</span>
@@ -461,7 +461,7 @@ export default function KdsOrdersTab({
                     <button
                       type="button"
                       onClick={() => onShowReceipt(order)}
-                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-2 text-xs font-semibold text-[#161514] hover:border-[#161514]/30"
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3 py-2 text-xs font-semibold text-[#1E2822] hover:border-[#1E2822]/30"
                     >
                       <Receipt className="h-3.5 w-3.5" />
                       <span>Lihat Struk</span>
@@ -476,7 +476,7 @@ export default function KdsOrdersTab({
 
       {verifyingOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161514]/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2822]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Verifikasi Bukti Transfer"
@@ -486,15 +486,15 @@ export default function KdsOrdersTab({
             className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#E6E1DA] pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#DFD9CC] pb-3">
               <div>
-                <p className="font-mono text-xs font-bold text-[#B84718] uppercase">
+                <p className="font-mono text-xs font-bold text-[#8F5318] uppercase">
                   Verifikasi Transfer Manual
                 </p>
                 <h3 className="mt-0.5 font-display text-2xl font-bold uppercase">
                   #{verifyingOrder.orderNumber} · {formatIDR(verifyingOrder.total)}
                 </h3>
-                <p className="text-xs text-[#6B655F]">
+                <p className="text-xs text-[#556058]">
                   {verifyingOrder.customerName} · Channel:{" "}
                   {verifyingOrder.paymentChannel ?? "Transfer Manual"}
                 </p>
@@ -503,7 +503,7 @@ export default function KdsOrdersTab({
                 type="button"
                 onClick={() => setVerifyingOrder(null)}
                 aria-label="Tutup modal verifikasi"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514]"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F2EB] text-[#1E2822]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -514,10 +514,10 @@ export default function KdsOrdersTab({
                 <img
                   src={verifyingOrder.paymentProofDataUrl}
                   alt={`Bukti transfer pesanan ${verifyingOrder.orderNumber}`}
-                  className="max-h-72 w-full rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] object-contain"
+                  className="max-h-72 w-full rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] object-contain"
                 />
               ) : (
-                <div className="rounded-2xl border border-dashed border-[#E6E1DA] bg-[#F7F5F2] p-6 text-center text-xs text-[#6B655F]">
+                <div className="rounded-2xl border border-dashed border-[#DFD9CC] bg-[#F5F2EB] p-6 text-center text-xs text-[#556058]">
                   Tamu belum melampirkan gambar bukti transfer.
                 </div>
               )}
@@ -526,7 +526,7 @@ export default function KdsOrdersTab({
             <div className="mt-4">
               <label
                 htmlFor="reject-reason"
-                className="mb-1 block text-[11px] font-semibold text-[#6B655F] uppercase"
+                className="mb-1 block text-[11px] font-semibold text-[#556058] uppercase"
               >
                 Catatan Penolakan (Jika Ditolak)
               </label>
@@ -536,7 +536,7 @@ export default function KdsOrdersTab({
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Misal: Nominal kurang atau gambar buram"
-                className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-2 text-xs text-[#161514]"
+                className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3 py-2 text-xs text-[#1E2822]"
               />
             </div>
 

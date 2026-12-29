@@ -71,20 +71,20 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#161514]/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2822]/70 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="receipt-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#E6E1DA] bg-white p-5 shadow-2xl"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#DFD9CC] bg-white p-5 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between print:hidden">
           <h2
             id="receipt-modal-title"
-            className="font-display text-xl font-bold tracking-tight text-[#161514] uppercase"
+            className="font-display text-xl font-bold tracking-tight text-[#1E2822] uppercase"
           >
             Struk Pembayaran
           </h2>
@@ -92,46 +92,46 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup struk pembayaran"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514] hover:bg-[#E6E1DA]"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F2EB] text-[#1E2822] hover:bg-[#DFD9CC]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Thermal Receipt Surface */}
-        <div className="rounded-2xl border border-dashed border-[#161514]/30 bg-[#FAF9F6] p-5 font-mono text-xs text-[#161514]">
-          <div className="border-b border-dashed border-[#161514]/30 pb-3 text-center">
+        <div className="rounded-2xl border border-dashed border-[#1E2822]/30 bg-[#FAF9F6] p-5 font-mono text-xs text-[#1E2822]">
+          <div className="border-b border-dashed border-[#1E2822]/30 pb-3 text-center">
             <p className="text-sm font-bold tracking-wider uppercase">
               LAYUNG COFFEE ROASTERY
             </p>
-            <p className="mt-0.5 text-[11px] text-[#6B655F]">
+            <p className="mt-0.5 text-[11px] text-[#556058]">
               Jl. Arcamanik Endah, Bandung
             </p>
-            <p className="text-[11px] text-[#6B655F]">
+            <p className="text-[11px] text-[#556058]">
               Buka Setiap Hari · 07.00 - 22.00 WIB
             </p>
           </div>
 
-          <div className="space-y-1 border-b border-dashed border-[#161514]/30 py-3 text-[11px]">
+          <div className="space-y-1 border-b border-dashed border-[#1E2822]/30 py-3 text-[11px]">
             <div className="flex justify-between gap-2">
-              <span className="text-[#6B655F]">No. Order</span>
+              <span className="text-[#556058]">No. Order</span>
               <span className="font-bold">#{receipt.orderNumber}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#6B655F]">Waktu</span>
+              <span className="text-[#556058]">Waktu</span>
               <span>{formatDateTime(receipt.createdAt)}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#6B655F]">Layanan</span>
+              <span className="text-[#556058]">Layanan</span>
               <span>{receipt.sourceLabel}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#6B655F]">Pelanggan</span>
+              <span className="text-[#556058]">Pelanggan</span>
               <span>{receipt.customerName}</span>
             </div>
           </div>
 
-          <div className="space-y-2.5 border-b border-dashed border-[#161514]/30 py-3">
+          <div className="space-y-2.5 border-b border-dashed border-[#1E2822]/30 py-3">
             {receipt.items.map((item, idx) => {
               const mods = [
                 item.modifiers?.temp,
@@ -149,10 +149,10 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
                     <span className="shrink-0">{formatIDR(item.lineTotal)}</span>
                   </div>
                   {mods && (
-                    <p className="pl-4 text-[10px] text-[#6B655F]">{mods}</p>
+                    <p className="pl-4 text-[10px] text-[#556058]">{mods}</p>
                   )}
                   {item.modifiers?.notes && (
-                    <p className="pl-4 text-[10px] text-[#6B655F]">
+                    <p className="pl-4 text-[10px] text-[#556058]">
                       Catatan: {item.modifiers.notes}
                     </p>
                   )}
@@ -161,13 +161,13 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
             })}
           </div>
 
-          <div className="space-y-1 border-b border-dashed border-[#161514]/30 py-3 text-[11px]">
+          <div className="space-y-1 border-b border-dashed border-[#1E2822]/30 py-3 text-[11px]">
             <div className="flex justify-between">
-              <span className="text-[#6B655F]">Subtotal</span>
+              <span className="text-[#556058]">Subtotal</span>
               <span>{formatIDR(receipt.subtotal)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#6B655F]">PB1 (10%)</span>
+              <span className="text-[#556058]">PB1 (10%)</span>
               <span>{formatIDR(receipt.taxAmount)}</span>
             </div>
             <div className="flex justify-between pt-1 text-sm font-bold">
@@ -178,26 +178,26 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
 
           <div className="space-y-1 pt-3 text-[11px]">
             <div className="flex justify-between">
-              <span className="text-[#6B655F]">Metode</span>
+              <span className="text-[#556058]">Metode</span>
               <span className="font-semibold">
                 {paymentMethodLabel(receipt.paymentMethod)}
               </span>
             </div>
             {receipt.amountPaid !== null && (
               <div className="flex justify-between">
-                <span className="text-[#6B655F]">Dibayar</span>
+                <span className="text-[#556058]">Dibayar</span>
                 <span>{formatIDR(receipt.amountPaid)}</span>
               </div>
             )}
             {receipt.changeAmount !== null && (
               <div className="flex justify-between font-semibold">
-                <span className="text-[#6B655F]">Kembalian</span>
+                <span className="text-[#556058]">Kembalian</span>
                 <span>{formatIDR(receipt.changeAmount)}</span>
               </div>
             )}
           </div>
 
-          <p className="mt-4 text-center text-[10px] text-[#6B655F]">
+          <p className="mt-4 text-center text-[10px] text-[#556058]">
             Terima kasih telah berkunjung ke Layung Coffee!
           </p>
         </div>
@@ -206,7 +206,7 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#161514] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#22201E]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1E2822] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2B3830]"
           >
             <Printer className="h-4 w-4" />
             <span>Cetak Struk</span>
@@ -214,7 +214,7 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-2.5 text-sm font-semibold text-[#161514] hover:border-[#161514]/30"
+            className="rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-4 py-2.5 text-sm font-semibold text-[#1E2822] hover:border-[#1E2822]/30"
           >
             Tutup
           </button>

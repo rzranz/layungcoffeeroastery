@@ -32,7 +32,7 @@ function statusMeta(status: TableWithOrders["status"]) {
     return {
       label: "Tersedia",
       badge: "bg-emerald-100 text-emerald-800",
-      border: "border-[#E6E1DA] hover:border-emerald-400",
+      border: "border-[#DFD9CC] hover:border-emerald-400",
     };
   }
   if (status === "billing") {
@@ -44,8 +44,8 @@ function statusMeta(status: TableWithOrders["status"]) {
   }
   return {
     label: "Terisi",
-    badge: "bg-[#D95B26]/15 text-[#D95B26]",
-    border: "border-[#D95B26]/40 bg-[#D95B26]/[0.03]",
+    badge: "bg-[#A86420]/15 text-[#A86420]",
+    border: "border-[#A86420]/40 bg-[#A86420]/[0.03]",
   };
 }
 
@@ -172,7 +172,7 @@ export default function TablesTab({
         {Array.from({ length: 8 }).map((_, idx) => (
           <div
             key={idx}
-            className="h-36 animate-pulse rounded-3xl border border-[#E6E1DA] bg-white"
+            className="h-36 animate-pulse rounded-3xl border border-[#DFD9CC] bg-white"
           />
         ))}
       </div>
@@ -181,12 +181,12 @@ export default function TablesTab({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E6E1DA] bg-white px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#DFD9CC] bg-white px-5 py-4">
         <div>
           <h2 className="font-display text-xl font-bold tracking-tight uppercase">
             Denah Meja Layung (12 Meja)
           </h2>
-          <p className="text-xs text-[#6B655F]">
+          <p className="text-xs text-[#556058]">
             Ketuk kartu meja untuk melihat pesanan aktif, melunasi tagihan, atau
             mengosongkan meja.
           </p>
@@ -195,7 +195,7 @@ export default function TablesTab({
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">
             Tersedia: {tables.filter((t) => t.status === "available").length}
           </span>
-          <span className="rounded-full bg-[#D95B26]/15 px-3 py-1 text-[#D95B26]">
+          <span className="rounded-full bg-[#A86420]/15 px-3 py-1 text-[#A86420]">
             Terisi: {tables.filter((t) => t.status === "occupied").length}
           </span>
           <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">
@@ -209,11 +209,11 @@ export default function TablesTab({
         return (
           <section key={zone} className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#D95B26]" />
-              <h3 className="font-display text-lg font-bold tracking-wide text-[#161514] uppercase">
+              <span className="h-2 w-2 rounded-full bg-[#A86420]" />
+              <h3 className="font-display text-lg font-bold tracking-wide text-[#1E2822] uppercase">
                 Area {zone}
               </h3>
-              <span className="text-xs text-[#6B655F]">
+              <span className="text-xs text-[#556058]">
                 ({zoneTables.length} meja)
               </span>
             </div>
@@ -232,16 +232,16 @@ export default function TablesTab({
                     }}
                     className={`flex flex-col rounded-3xl border bg-white p-4 text-left transition ${
                       selected
-                        ? "border-[#161514] ring-2 ring-[#161514]/15"
+                        ? "border-[#1E2822] ring-2 ring-[#1E2822]/15"
                         : meta.border
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono text-xl font-bold text-[#161514]">
+                        <span className="font-mono text-xl font-bold text-[#1E2822]">
                           {table.tableNumber}
                         </span>
-                        <p className="mt-0.5 flex items-center gap-1 text-xs text-[#6B655F]">
+                        <p className="mt-0.5 flex items-center gap-1 text-xs text-[#556058]">
                           <Users className="h-3.5 w-3.5" />
                           <span>
                             {table.zone} · {table.capacity} kursi
@@ -255,23 +255,23 @@ export default function TablesTab({
                       </span>
                     </div>
 
-                    <div className="mt-4 flex items-end justify-between border-t border-[#E6E1DA] pt-3 text-xs">
+                    <div className="mt-4 flex items-end justify-between border-t border-[#DFD9CC] pt-3 text-xs">
                       <div>
-                        <span className="block text-[11px] text-[#6B655F]">
+                        <span className="block text-[11px] text-[#556058]">
                           Pesanan Aktif
                         </span>
-                        <span className="font-mono font-bold text-[#161514]">
+                        <span className="font-mono font-bold text-[#1E2822]">
                           {table.activeOrderCount} order
                         </span>
                       </div>
                       <div className="text-right">
-                        <span className="block text-[11px] text-[#6B655F]">
+                        <span className="block text-[11px] text-[#556058]">
                           Tagihan Belum Lunas
                         </span>
                         <span
                           className={`font-mono text-sm font-bold ${
                             table.unpaidTotal > 0
-                              ? "text-[#D95B26]"
+                              ? "text-[#A86420]"
                               : "text-emerald-700"
                           }`}
                         >
@@ -290,7 +290,7 @@ export default function TablesTab({
       {/* Table Detail Drawer */}
       {selectedTable && (
         <div
-          className="fixed inset-0 z-40 flex justify-end bg-[#161514]/60 backdrop-blur-xs"
+          className="fixed inset-0 z-40 flex justify-end bg-[#1E2822]/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="table-drawer-title"
@@ -300,9 +300,9 @@ export default function TablesTab({
             className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#E6E1DA] px-5 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#DFD9CC] px-5 py-4">
               <div>
-                <p className="text-xs font-semibold tracking-wider text-[#D95B26] uppercase">
+                <p className="text-xs font-semibold tracking-wider text-[#A86420] uppercase">
                   Detail Meja · Area {selectedTable.zone}
                 </p>
                 <h3
@@ -311,9 +311,9 @@ export default function TablesTab({
                 >
                   Meja {selectedTable.tableNumber}
                 </h3>
-                <p className="text-xs text-[#6B655F]">
+                <p className="text-xs text-[#556058]">
                   Kapasitas {selectedTable.capacity} kursi · Status:{" "}
-                  <span className="font-semibold text-[#161514]">
+                  <span className="font-semibold text-[#1E2822]">
                     {statusMeta(selectedTable.status).label}
                   </span>
                 </p>
@@ -322,7 +322,7 @@ export default function TablesTab({
                 type="button"
                 onClick={() => setSelectedTableId(null)}
                 aria-label="Tutup panel detail meja"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514] hover:bg-[#E6E1DA]"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F2EB] text-[#1E2822] hover:bg-[#DFD9CC]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -337,31 +337,31 @@ export default function TablesTab({
               )}
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-3">
-                  <p className="text-[11px] text-[#6B655F]">Total Aktif</p>
-                  <p className="mt-1 font-mono text-base font-bold text-[#161514]">
+                <div className="rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-3">
+                  <p className="text-[11px] text-[#556058]">Total Aktif</p>
+                  <p className="mt-1 font-mono text-base font-bold text-[#1E2822]">
                     {formatIDR(selectedTable.totalActiveAmount)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-3">
-                  <p className="text-[11px] text-[#6B655F]">Belum Dibayar</p>
-                  <p className="mt-1 font-mono text-base font-bold text-[#D95B26]">
+                <div className="rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-3">
+                  <p className="text-[11px] text-[#556058]">Belum Dibayar</p>
+                  <p className="mt-1 font-mono text-base font-bold text-[#A86420]">
                     {formatIDR(selectedTable.unpaidTotal)}
                   </p>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+                <p className="mb-2 text-xs font-semibold tracking-wider text-[#556058] uppercase">
                   Pesanan Aktif ({selectedTable.activeOrders.length})
                 </p>
                 {selectedTable.activeOrders.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E1DA] bg-[#F7F5F2]/60 py-10 text-center">
-                    <UtensilsCrossed className="h-8 w-8 text-[#6B655F]/45" />
-                    <p className="mt-2 text-xs font-semibold text-[#161514]">
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#DFD9CC] bg-[#F5F2EB]/60 py-10 text-center">
+                    <UtensilsCrossed className="h-8 w-8 text-[#556058]/45" />
+                    <p className="mt-2 text-xs font-semibold text-[#1E2822]">
                       Meja ini sedang kosong
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#6B655F]">
+                    <p className="mt-0.5 text-[11px] text-[#556058]">
                       Belum ada pesanan aktif yang terhubung.
                     </p>
                   </div>
@@ -370,10 +370,10 @@ export default function TablesTab({
                     {selectedTable.activeOrders.map((ord) => (
                       <div
                         key={ord.id}
-                        className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2]/60 p-3.5"
+                        className="rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB]/60 p-3.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold text-[#161514]">
+                          <span className="font-mono text-xs font-bold text-[#1E2822]">
                             #{ord.orderNumber}
                           </span>
                           <span
@@ -388,10 +388,10 @@ export default function TablesTab({
                               : "BELUM BAYAR"}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#6B655F]">
+                        <p className="mt-0.5 text-[11px] text-[#556058]">
                           {ord.customerName} · {formatTime(ord.createdAt)} WIB
                         </p>
-                        <ul className="mt-2 space-y-1 border-t border-[#E6E1DA] pt-2 text-xs">
+                        <ul className="mt-2 space-y-1 border-t border-[#DFD9CC] pt-2 text-xs">
                           {ord.items.map((item, idx) => (
                             <li
                               key={`${ord.id}-${idx}`}
@@ -406,7 +406,7 @@ export default function TablesTab({
                             </li>
                           ))}
                         </ul>
-                        <div className="mt-2 flex justify-between border-t border-[#E6E1DA] pt-1.5 text-xs font-bold">
+                        <div className="mt-2 flex justify-between border-t border-[#DFD9CC] pt-1.5 text-xs font-bold">
                           <span>Total (+PB1)</span>
                           <span className="font-mono">{formatIDR(ord.total)}</span>
                         </div>
@@ -416,8 +416,8 @@ export default function TablesTab({
                 )}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-4">
-                <p className="mb-3 text-center text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase">
+              <div className="mt-5 rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-4">
+                <p className="mb-3 text-center text-[11px] font-semibold tracking-wider text-[#556058] uppercase">
                   QR Code Meja {selectedTable.tableNumber}
                 </p>
                 <TableQrCode
@@ -428,7 +428,7 @@ export default function TablesTab({
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#E6E1DA] bg-white p-5">
+            <div className="space-y-2 border-t border-[#DFD9CC] bg-white p-5">
               {selectedTable.unpaidTotal > 0 && (
                 <button
                   type="button"
@@ -437,7 +437,7 @@ export default function TablesTab({
                     setActionError(null);
                     setSettleOpen(true);
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D95B26] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#BF4C1C] disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A86420] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#8C5117] disabled:opacity-50"
                 >
                   <Banknote className="h-4 w-4" />
                   <span>
@@ -454,7 +454,7 @@ export default function TablesTab({
                   selectedTable.status === "available"
                 }
                 onClick={() => handleClearTable(selectedTable.id)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#161514] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#22201E] disabled:bg-[#E6E1DA] disabled:text-[#6B655F]"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E2822] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2B3830] disabled:bg-[#DFD9CC] disabled:text-[#556058]"
               >
                 {selectedTable.status === "available" ? (
                   <>
@@ -475,7 +475,7 @@ export default function TablesTab({
 
               <Link
                 href={`/table/${selectedTable.id}`}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-2.5 text-xs font-semibold text-[#161514] hover:border-[#161514]/30"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-4 py-2.5 text-xs font-semibold text-[#1E2822] hover:border-[#1E2822]/30"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>Buka Halaman Meja (/table/{selectedTable.id})</span>

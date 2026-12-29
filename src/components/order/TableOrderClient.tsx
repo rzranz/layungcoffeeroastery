@@ -364,12 +364,12 @@ export default function TableOrderClient({
 
   const renderCartContent = () => (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-[#E6E1DA] px-5 py-4">
+      <div className="flex items-center justify-between border-b border-[#DFD9CC] px-5 py-4">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight text-[#161514] uppercase">
+          <h2 className="font-display text-xl font-bold tracking-tight text-[#1E2822] uppercase">
             Keranjang Pesanan
           </h2>
-          <p className="text-xs text-[#6B655F]">
+          <p className="text-xs text-[#556058]">
             {cartSummary.itemCount} item dipilih
           </p>
         </div>
@@ -377,7 +377,7 @@ export default function TableOrderClient({
           <button
             type="button"
             onClick={() => setCart([])}
-            className="text-xs font-semibold text-[#6B655F] underline-offset-2 hover:text-[#D95B26] hover:underline"
+            className="text-xs font-semibold text-[#556058] underline-offset-2 hover:text-[#A86420] hover:underline"
           >
             Kosongkan
           </button>
@@ -385,11 +385,11 @@ export default function TableOrderClient({
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-3.5">
+        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-3.5">
           <div>
             <label
               htmlFor="order-customer-name"
-              className="mb-1 block text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase"
+              className="mb-1 block text-[11px] font-semibold tracking-wider text-[#556058] uppercase"
             >
               Nama Pemesan
             </label>
@@ -400,24 +400,24 @@ export default function TableOrderClient({
               value={customerName}
               onChange={(event) => setCustomerName(event.target.value)}
               placeholder="Contoh: Raka"
-              className="w-full rounded-xl border border-[#E6E1DA] bg-white px-3 py-2 text-sm text-[#161514] placeholder:text-[#6B655F]/70 focus:border-[#D95B26] focus:outline-none"
+              className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3 py-2 text-sm text-[#1E2822] placeholder:text-[#556058]/70 focus:border-[#A86420] focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="order-table-select"
-              className="mb-1 block text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase"
+              className="mb-1 block text-[11px] font-semibold tracking-wider text-[#556058] uppercase"
             >
               Nomor Meja
             </label>
             {lockedTableId ? (
-              <div className="flex items-center justify-between rounded-xl border border-[#D95B26]/30 bg-[#D95B26]/10 px-3 py-2 text-sm font-semibold text-[#161514]">
+              <div className="flex items-center justify-between rounded-xl border border-[#A86420]/30 bg-[#A86420]/10 px-3 py-2 text-sm font-semibold text-[#1E2822]">
                 <span>
                   Meja {lockedTableId.replace("T", "")}
                   {activeTableInfo ? ` · ${activeTableInfo.zone}` : ""}
                 </span>
-                <span className="rounded-md bg-[#D95B26] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                <span className="rounded-md bg-[#A86420] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                   {lockedTableId}
                 </span>
               </div>
@@ -426,7 +426,7 @@ export default function TableOrderClient({
                 id="order-table-select"
                 value={selectedTableId}
                 onChange={(event) => setSelectedTableId(event.target.value)}
-                className="w-full rounded-xl border border-[#E6E1DA] bg-white px-3 py-2 text-sm font-medium text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3 py-2 text-sm font-medium text-[#1E2822] focus:border-[#A86420] focus:outline-none"
               >
                 {tables.length > 0
                   ? tables.map((table) => (
@@ -448,12 +448,12 @@ export default function TableOrderClient({
         </div>
 
         {cart.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E1DA] bg-[#F7F5F2]/60 px-4 py-10 text-center">
-            <ShoppingBag className="h-9 w-9 text-[#6B655F]/50" />
-            <p className="mt-3 text-sm font-semibold text-[#161514]">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#DFD9CC] bg-[#F5F2EB]/60 px-4 py-10 text-center">
+            <ShoppingBag className="h-9 w-9 text-[#556058]/50" />
+            <p className="mt-3 text-sm font-semibold text-[#1E2822]">
               Keranjang masih kosong
             </p>
-            <p className="mt-1 text-xs text-[#6B655F]">
+            <p className="mt-1 text-xs text-[#556058]">
               Pilih kopi atau pastry favorit Anda dari daftar menu.
             </p>
           </div>
@@ -470,18 +470,18 @@ export default function TableOrderClient({
               return (
                 <li
                   key={line.key}
-                  className="rounded-2xl border border-[#E6E1DA] bg-white p-3.5"
+                  className="rounded-2xl border border-[#DFD9CC] bg-white p-3.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#161514]">
+                      <p className="truncate text-sm font-semibold text-[#1E2822]">
                         {line.item.name}
                       </p>
                       {modText && (
-                        <p className="mt-0.5 text-xs text-[#6B655F]">{modText}</p>
+                        <p className="mt-0.5 text-xs text-[#556058]">{modText}</p>
                       )}
                       {line.modifiers?.notes && (
-                        <p className="mt-0.5 text-xs italic text-[#D95B26]">
+                        <p className="mt-0.5 text-xs italic text-[#A86420]">
                           Catatan: {line.modifiers.notes}
                         </p>
                       )}
@@ -490,35 +490,35 @@ export default function TableOrderClient({
                       type="button"
                       onClick={() => removeCartLine(line.key)}
                       aria-label={`Hapus ${line.item.name} dari keranjang`}
-                      className="rounded-lg p-1 text-[#6B655F] transition hover:bg-red-50 hover:text-red-600"
+                      className="rounded-lg p-1 text-[#556058] transition hover:bg-red-50 hover:text-red-600"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 rounded-lg border border-[#E6E1DA] bg-[#F7F5F2] p-0.5">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-[#DFD9CC] bg-[#F5F2EB] p-0.5">
                       <button
                         type="button"
                         onClick={() => updateCartQuantity(line.key, -1)}
                         aria-label={`Kurangi jumlah ${line.item.name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-[#161514] hover:bg-[#E6E1DA]/50"
+                        className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-[#1E2822] hover:bg-[#DFD9CC]/50"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="min-w-6 text-center font-mono text-xs font-bold text-[#161514]">
+                      <span className="min-w-6 text-center font-mono text-xs font-bold text-[#1E2822]">
                         {line.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateCartQuantity(line.key, 1)}
                         aria-label={`Tambah jumlah ${line.item.name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-[#161514] hover:bg-[#E6E1DA]/50"
+                        className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-[#1E2822] hover:bg-[#DFD9CC]/50"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <span className="font-mono text-sm font-bold text-[#161514]">
+                    <span className="font-mono text-sm font-bold text-[#1E2822]">
                       {formatIDR(lineTotal)}
                     </span>
                   </div>
@@ -529,23 +529,23 @@ export default function TableOrderClient({
         )}
       </div>
 
-      <div className="border-t border-[#E6E1DA] bg-[#FFFFFF] px-5 py-4">
+      <div className="border-t border-[#DFD9CC] bg-[#FFFFFF] px-5 py-4">
         <div className="space-y-1.5 text-sm">
-          <div className="flex items-center justify-between text-[#6B655F]">
+          <div className="flex items-center justify-between text-[#556058]">
             <span>Subtotal</span>
-            <span className="font-mono font-medium text-[#161514]">
+            <span className="font-mono font-medium text-[#1E2822]">
               {formatIDR(cartSummary.subtotal)}
             </span>
           </div>
-          <div className="flex items-center justify-between text-[#6B655F]">
+          <div className="flex items-center justify-between text-[#556058]">
             <span>PB1 (10%)</span>
-            <span className="font-mono font-medium text-[#161514]">
+            <span className="font-mono font-medium text-[#1E2822]">
               {formatIDR(cartSummary.taxAmount)}
             </span>
           </div>
-          <div className="flex items-center justify-between border-t border-[#E6E1DA] pt-2 text-base font-bold text-[#161514]">
+          <div className="flex items-center justify-between border-t border-[#DFD9CC] pt-2 text-base font-bold text-[#1E2822]">
             <span>Total</span>
-            <span className="font-mono text-[#D95B26]">
+            <span className="font-mono text-[#A86420]">
               {formatIDR(cartSummary.total)}
             </span>
           </div>
@@ -562,7 +562,7 @@ export default function TableOrderClient({
           type="button"
           disabled={cart.length === 0 || submitting}
           onClick={handleSubmitOrder}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#D95B26] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#BF4C1C] disabled:bg-[#E6E1DA] disabled:text-[#6B655F]"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A86420] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#8C5117] disabled:bg-[#DFD9CC] disabled:text-[#556058]"
         >
           <ChefHat className="h-4 w-4" />
           <span>
@@ -571,7 +571,7 @@ export default function TableOrderClient({
               : "Kirim Pesanan ke Barista"}
           </span>
         </button>
-        <p className="mt-2 text-center text-[11px] text-[#6B655F]">
+        <p className="mt-2 text-center text-[11px] text-[#556058]">
           Pembayaran dapat dilakukan di kasir setelah pesanan selesai dinikmati.
         </p>
       </div>
@@ -579,15 +579,15 @@ export default function TableOrderClient({
   );
 
   return (
-    <div className="min-h-screen bg-[#F7F5F2] pb-24 text-[#161514] lg:pb-10">
+    <div className="min-h-screen bg-[#F5F2EB] pb-24 text-[#1E2822] lg:pb-10">
       {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#161514] text-[#F7F5F2]">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#1E2822] text-[#F5F2EB]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
               aria-label="Kembali ke beranda Layung Coffee"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#F7F5F2] transition hover:bg-white/15"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#F5F2EB] transition hover:bg-white/15"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -610,8 +610,8 @@ export default function TableOrderClient({
 
           <div className="flex flex-wrap items-center gap-2">
             {lockedTableId ? (
-              <div className="flex items-center gap-2 rounded-xl border border-[#D95B26]/50 bg-[#D95B26]/15 px-3 py-1.5 text-xs font-semibold text-white">
-                <UtensilsCrossed className="h-3.5 w-3.5 text-[#D95B26]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#A86420]/50 bg-[#A86420]/15 px-3 py-1.5 text-xs font-semibold text-white">
+                <UtensilsCrossed className="h-3.5 w-3.5 text-[#A86420]" />
                 <span>
                   Meja {lockedTableId.replace("T", "")}
                   {activeTableInfo ? ` · ${activeTableInfo.zone}` : ""}
@@ -619,7 +619,7 @@ export default function TableOrderClient({
               </div>
             ) : (
               <label className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white">
-                <UtensilsCrossed className="h-3.5 w-3.5 text-[#D95B26]" />
+                <UtensilsCrossed className="h-3.5 w-3.5 text-[#A86420]" />
                 <span className="sr-only">Pilih Meja</span>
                 <select
                   aria-label="Pilih nomor meja aktif"
@@ -632,7 +632,7 @@ export default function TableOrderClient({
                         <option
                           key={table.id}
                           value={table.id}
-                          className="bg-[#161514] text-white"
+                          className="bg-[#1E2822] text-white"
                         >
                           Meja {table.tableNumber.replace("T", "")} · {table.zone}
                         </option>
@@ -643,7 +643,7 @@ export default function TableOrderClient({
                           <option
                             key={code}
                             value={code}
-                            className="bg-[#161514] text-white"
+                            className="bg-[#1E2822] text-white"
                           >
                             Meja {String(idx + 1).padStart(2, "0")}
                           </option>
@@ -658,7 +658,7 @@ export default function TableOrderClient({
               onClick={() => setQrModalOpen(true)}
               className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
             >
-              <QrCode className="h-3.5 w-3.5 text-[#D95B26]" />
+              <QrCode className="h-3.5 w-3.5 text-[#A86420]" />
               <span>QR Meja</span>
             </button>
 
@@ -672,7 +672,7 @@ export default function TableOrderClient({
                     block: "start",
                   });
                 }}
-                className="flex items-center gap-1.5 rounded-xl bg-[#D95B26] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#BF4C1C]"
+                className="flex items-center gap-1.5 rounded-xl bg-[#A86420] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#8C5117]"
               >
                 <Clock className="h-3.5 w-3.5" />
                 <span>Status ({trackedOrders.length})</span>
@@ -716,18 +716,18 @@ export default function TableOrderClient({
           {trackedOrders.length > 0 && (
             <section
               ref={trackerRef}
-              className="rounded-3xl border border-[#E6E1DA] bg-white p-5 shadow-2xs"
+              className="rounded-3xl border border-[#DFD9CC] bg-white p-5 shadow-2xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D95B26]/10 text-[#D95B26]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#A86420]/10 text-[#A86420]">
                     <Clock className="h-4 w-4" />
                   </span>
                   <div>
                     <h2 className="font-display text-xl font-bold tracking-tight uppercase">
                       Status Pesanan Anda
                     </h2>
-                    <p className="text-xs text-[#6B655F]">
+                    <p className="text-xs text-[#556058]">
                       Pembaruan otomatis setiap 4 detik
                     </p>
                   </div>
@@ -735,7 +735,7 @@ export default function TableOrderClient({
                 <button
                   type="button"
                   onClick={() => setTrackerOpen((prev) => !prev)}
-                  className="rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-1.5 text-xs font-semibold text-[#161514] hover:border-[#161514]/30"
+                  className="rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3 py-1.5 text-xs font-semibold text-[#1E2822] hover:border-[#1E2822]/30"
                 >
                   {trackerOpen ? "Sembunyikan" : `Lihat Semua (${trackedOrders.length})`}
                 </button>
@@ -750,19 +750,19 @@ export default function TableOrderClient({
                     return (
                       <div
                         key={order.id}
-                        className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2]/70 p-4"
+                        className="rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB]/70 p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-sm font-bold text-[#161514]">
+                            <span className="font-mono text-sm font-bold text-[#1E2822]">
                               #{order.orderNumber}
                             </span>
                             {order.tableNumber && (
-                              <span className="rounded-md bg-[#161514] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                              <span className="rounded-md bg-[#1E2822] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
                                 {order.tableNumber}
                               </span>
                             )}
-                            <span className="text-xs text-[#6B655F]">
+                            <span className="text-xs text-[#556058]">
                               {formatTime(order.createdAt)} WIB
                             </span>
                           </div>
@@ -794,10 +794,10 @@ export default function TableOrderClient({
                                   key={step.status}
                                   className={`rounded-xl border px-3 py-2 text-xs transition ${
                                     isCurrent
-                                      ? "border-[#D95B26] bg-[#D95B26] font-semibold text-white"
+                                      ? "border-[#A86420] bg-[#A86420] font-semibold text-white"
                                       : completed
-                                      ? "border-[#161514]/20 bg-[#161514] font-medium text-white"
-                                      : "border-[#E6E1DA] bg-white text-[#6B655F]"
+                                      ? "border-[#1E2822]/20 bg-[#1E2822] font-medium text-white"
+                                      : "border-[#DFD9CC] bg-white text-[#556058]"
                                   }`}
                                 >
                                   <span className="block font-mono text-[10px] opacity-75">
@@ -812,8 +812,8 @@ export default function TableOrderClient({
                           </div>
                         )}
 
-                        <div className="mt-3.5 border-t border-[#E6E1DA] pt-3">
-                          <ul className="space-y-1 text-xs text-[#161514]">
+                        <div className="mt-3.5 border-t border-[#DFD9CC] pt-3">
+                          <ul className="space-y-1 text-xs text-[#1E2822]">
                             {order.items.map((item, idx) => {
                               const mod = summarizeModifiers(item.modifiers);
                               return (
@@ -827,7 +827,7 @@ export default function TableOrderClient({
                                     </span>{" "}
                                     {item.name}
                                     {mod && (
-                                      <span className="text-[#6B655F]">
+                                      <span className="text-[#556058]">
                                         {" "}
                                         ({mod})
                                       </span>
@@ -840,9 +840,9 @@ export default function TableOrderClient({
                               );
                             })}
                           </ul>
-                          <div className="mt-2 flex items-center justify-between border-t border-[#E6E1DA]/70 pt-2 text-xs font-bold">
+                          <div className="mt-2 flex items-center justify-between border-t border-[#DFD9CC]/70 pt-2 text-xs font-bold">
                             <span>Total (termasuk PB1 10%)</span>
-                            <span className="font-mono text-sm text-[#D95B26]">
+                            <span className="font-mono text-sm text-[#A86420]">
                               {formatIDR(order.total)}
                             </span>
                           </div>
@@ -856,33 +856,33 @@ export default function TableOrderClient({
           )}
 
           {/* Hero / Discovery Header */}
-          <section className="rounded-3xl border border-[#E6E1DA] bg-white p-5 sm:p-6">
+          <section className="rounded-3xl border border-[#DFD9CC] bg-white p-5 sm:p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-semibold tracking-widest text-[#D95B26] uppercase">
+                <p className="text-xs font-semibold tracking-widest text-[#A86420] uppercase">
                   Layung Roastery Bar · Arcamanik
                 </p>
-                <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#161514] uppercase sm:text-4xl">
+                <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#1E2822] uppercase sm:text-4xl">
                   Pilih Seduhan Hari Ini
                 </h1>
               </div>
 
               <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B655F]" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#556058]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Cari kopi, matcha, pastry..."
                   aria-label="Cari menu Layung Coffee"
-                  className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] py-2.5 pr-9 pl-10 text-sm text-[#161514] placeholder:text-[#6B655F] focus:border-[#D95B26] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] py-2.5 pr-9 pl-10 text-sm text-[#1E2822] placeholder:text-[#556058] focus:border-[#A86420] focus:bg-white focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Hapus pencarian"
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-[#6B655F] hover:text-[#161514]"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-[#556058] hover:text-[#1E2822]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -901,8 +901,8 @@ export default function TableOrderClient({
                     onClick={() => setSelectedCategory(category)}
                     className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
                       active
-                        ? "bg-[#161514] text-white"
-                        : "border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]/30"
+                        ? "bg-[#1E2822] text-white"
+                        : "border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#1E2822]/30"
                     }`}
                   >
                     {category}
@@ -936,24 +936,24 @@ export default function TableOrderClient({
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="animate-pulse overflow-hidden rounded-3xl border border-[#E6E1DA] bg-white"
+                  className="animate-pulse overflow-hidden rounded-3xl border border-[#DFD9CC] bg-white"
                 >
-                  <div className="h-44 bg-[#E6E1DA]/70" />
+                  <div className="h-44 bg-[#DFD9CC]/70" />
                   <div className="space-y-3 p-4">
-                    <div className="h-4 w-2/3 rounded bg-[#E6E1DA]" />
-                    <div className="h-3 w-full rounded bg-[#E6E1DA]/70" />
-                    <div className="h-9 w-full rounded-xl bg-[#E6E1DA]" />
+                    <div className="h-4 w-2/3 rounded bg-[#DFD9CC]" />
+                    <div className="h-3 w-full rounded bg-[#DFD9CC]/70" />
+                    <div className="h-9 w-full rounded-xl bg-[#DFD9CC]" />
                   </div>
                 </div>
               ))}
             </div>
           ) : filteredMenu.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#E6E1DA] bg-white px-6 py-14 text-center">
-              <Search className="h-10 w-10 text-[#6B655F]/45" />
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#DFD9CC] bg-white px-6 py-14 text-center">
+              <Search className="h-10 w-10 text-[#556058]/45" />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">
                 Menu Tidak Ditemukan
               </h3>
-              <p className="mt-1 max-w-sm text-sm text-[#6B655F]">
+              <p className="mt-1 max-w-sm text-sm text-[#556058]">
                 Tidak ada menu yang cocok dengan pencarian &ldquo;{searchQuery}
                 &rdquo; pada kategori {selectedCategory}.
               </p>
@@ -963,7 +963,7 @@ export default function TableOrderClient({
                   setSearchQuery("");
                   setSelectedCategory("Semua");
                 }}
-                className="mt-4 rounded-xl bg-[#161514] px-4 py-2 text-xs font-semibold text-white hover:bg-[#22201E]"
+                className="mt-4 rounded-xl bg-[#1E2822] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2B3830]"
               >
                 Reset Filter Menu
               </button>
@@ -977,11 +977,11 @@ export default function TableOrderClient({
                     key={item.id}
                     className={`group flex flex-col overflow-hidden rounded-3xl border bg-white transition hover:shadow-md ${
                       isHighlighted
-                        ? "border-[#D95B26] ring-2 ring-[#D95B26]/25"
-                        : "border-[#E6E1DA]"
+                        ? "border-[#A86420] ring-2 ring-[#A86420]/25"
+                        : "border-[#DFD9CC]"
                     }`}
                   >
-                    <div className="relative h-44 w-full overflow-hidden bg-[#161514]">
+                    <div className="relative h-44 w-full overflow-hidden bg-[#1E2822]">
                       <img
                         src={item.image}
                         alt={item.name}
@@ -989,24 +989,24 @@ export default function TableOrderClient({
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                       {item.tag && (
-                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#161514]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                          <Sparkles className="h-3 w-3 text-[#D95B26]" />
+                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#1E2822]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                          <Sparkles className="h-3 w-3 text-[#A86420]" />
                           {item.tag}
                         </span>
                       )}
-                      <span className="absolute right-3 bottom-3 rounded-lg bg-[#161514]/85 px-2.5 py-1 font-mono text-xs font-bold text-white">
+                      <span className="absolute right-3 bottom-3 rounded-lg bg-[#1E2822]/85 px-2.5 py-1 font-mono text-xs font-bold text-white">
                         {formatIDR(item.price)}
                       </span>
                     </div>
 
                     <div className="flex flex-1 flex-col p-4">
-                      <p className="text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase">
+                      <p className="text-[11px] font-semibold tracking-wider text-[#556058] uppercase">
                         {item.category}
                       </p>
-                      <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#161514] uppercase">
+                      <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#1E2822] uppercase">
                         {item.name}
                       </h3>
-                      <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-[#6B655F]">
+                      <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-[#556058]">
                         {item.description}
                       </p>
 
@@ -1015,7 +1015,7 @@ export default function TableOrderClient({
                           <button
                             type="button"
                             onClick={() => setCustomizingItem(item)}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#161514] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95B26]"
+                            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1E2822] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#A86420]"
                           >
                             <SlidersHorizontal className="h-3.5 w-3.5" />
                             <span>Kustomisasi & Tambah</span>
@@ -1027,7 +1027,7 @@ export default function TableOrderClient({
                               onClick={() =>
                                 addToCart({ item, quantity: 1 })
                               }
-                              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D95B26] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#BF4C1C]"
+                              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#A86420] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8C5117]"
                             >
                               <Plus className="h-3.5 w-3.5" />
                               <span>Tambah Cepat</span>
@@ -1036,7 +1036,7 @@ export default function TableOrderClient({
                               type="button"
                               onClick={() => setCustomizingItem(item)}
                               aria-label={`Tambah catatan untuk ${item.name}`}
-                              className="rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-2.5 text-xs font-semibold text-[#161514] hover:border-[#161514]/30"
+                              className="rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3 py-2.5 text-xs font-semibold text-[#1E2822] hover:border-[#1E2822]/30"
                             >
                               Catatan
                             </button>
@@ -1053,21 +1053,21 @@ export default function TableOrderClient({
 
         {/* Desktop Right Cart Sidebar */}
         <aside className="hidden lg:col-span-4 lg:block">
-          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-3xl border border-[#E6E1DA] bg-white shadow-xs">
+          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-3xl border border-[#DFD9CC] bg-white shadow-xs">
             {renderCartContent()}
           </div>
         </aside>
       </div>
 
       {/* Mobile Sticky Bottom Cart Bar */}
-      <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-[#E6E1DA] bg-white/95 p-3 backdrop-blur-md lg:hidden">
+      <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-[#DFD9CC] bg-white/95 p-3 backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => setMobileCartOpen(true)}
-          className="mx-auto flex w-full max-w-xl items-center justify-between rounded-2xl bg-[#161514] px-4 py-3 text-white shadow-lg transition hover:bg-[#22201E]"
+          className="mx-auto flex w-full max-w-xl items-center justify-between rounded-2xl bg-[#1E2822] px-4 py-3 text-white shadow-lg transition hover:bg-[#2B3830]"
         >
           <span className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D95B26] font-mono text-xs font-bold">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A86420] font-mono text-xs font-bold">
               {cartSummary.itemCount}
             </span>
             <span className="text-left">
@@ -1079,7 +1079,7 @@ export default function TableOrderClient({
               </span>
             </span>
           </span>
-          <span className="font-mono text-sm font-bold text-[#F7F5F2]">
+          <span className="font-mono text-sm font-bold text-[#F5F2EB]">
             {formatIDR(cartSummary.total)}
           </span>
         </button>
@@ -1088,7 +1088,7 @@ export default function TableOrderClient({
       {/* Mobile Cart Slide-Over Drawer */}
       {mobileCartOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#161514]/65 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-[#1E2822]/65 backdrop-blur-xs lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Keranjang Pesanan"
@@ -1102,7 +1102,7 @@ export default function TableOrderClient({
               type="button"
               onClick={() => setMobileCartOpen(false)}
               aria-label="Tutup keranjang"
-              className="absolute top-3.5 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514] hover:bg-[#E6E1DA]"
+              className="absolute top-3.5 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F2EB] text-[#1E2822] hover:bg-[#DFD9CC]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1114,19 +1114,19 @@ export default function TableOrderClient({
       {/* QR Meja Directory Modal */}
       {qrModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161514]/65 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2822]/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="qr-modal-title"
           onClick={() => setQrModalOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#E6E1DA] bg-white p-5 shadow-2xl sm:p-6"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#DFD9CC] bg-white p-5 shadow-2xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#E6E1DA] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#DFD9CC] pb-4">
               <div>
-                <p className="text-xs font-semibold tracking-wider text-[#D95B26] uppercase">
+                <p className="text-xs font-semibold tracking-wider text-[#A86420] uppercase">
                   Akses Langsung Per Meja
                 </p>
                 <h2
@@ -1135,7 +1135,7 @@ export default function TableOrderClient({
                 >
                   QR Code Meja Layung (T01 - T12)
                 </h2>
-                <p className="mt-1 text-xs text-[#6B655F]">
+                <p className="mt-1 text-xs text-[#556058]">
                   Pilih kartu meja untuk langsung membuka halaman pemesanan khusus
                   meja tersebut.
                 </p>
@@ -1144,7 +1144,7 @@ export default function TableOrderClient({
                 type="button"
                 onClick={() => setQrModalOpen(false)}
                 aria-label="Tutup modal QR Meja"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514] hover:bg-[#E6E1DA]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F2EB] text-[#1E2822] hover:bg-[#DFD9CC]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1167,7 +1167,7 @@ export default function TableOrderClient({
                   key={table.id}
                   href={`/table/${table.id}`}
                   onClick={() => setQrModalOpen(false)}
-                  className="flex flex-col items-center rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-3 text-center transition hover:border-[#D95B26] hover:bg-white"
+                  className="flex flex-col items-center rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-3 text-center transition hover:border-[#A86420] hover:bg-white"
                 >
                   <TableQrCode
                     tableId={table.id}
@@ -1177,10 +1177,10 @@ export default function TableOrderClient({
                     showUrl={false}
                     compact
                   />
-                  <span className="mt-2.5 font-mono text-sm font-bold text-[#161514]">
+                  <span className="mt-2.5 font-mono text-sm font-bold text-[#1E2822]">
                     {table.tableNumber}
                   </span>
-                  <span className="text-[11px] text-[#6B655F]">
+                  <span className="text-[11px] text-[#556058]">
                     {table.zone} · {table.capacity} kursi
                   </span>
                 </Link>

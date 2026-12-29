@@ -78,7 +78,7 @@ export default function OverviewCmsTab({
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-32 animate-pulse rounded-2xl border border-[#E6E1DA] bg-white p-5"
+              className="h-32 animate-pulse rounded-2xl border border-[#DFD9CC] bg-white p-5"
             />
           ))}
         </div>
@@ -86,7 +86,7 @@ export default function OverviewCmsTab({
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-28 animate-pulse rounded-2xl border border-[#E6E1DA] bg-white p-5"
+              className="h-28 animate-pulse rounded-2xl border border-[#DFD9CC] bg-white p-5"
             />
           ))}
         </div>
@@ -99,73 +99,73 @@ export default function OverviewCmsTab({
       {/* KPI Cards */}
       <section aria-label="Ringkasan KPI Operasional">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#E6E1DA] bg-white p-5">
+          <div className="rounded-2xl border border-[#DFD9CC] bg-white p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+              <p className="text-xs font-semibold tracking-wider text-[#556058] uppercase">
                 Menu Aktif / Total
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D95B26]/10 text-[#D95B26]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A86420]/10 text-[#A86420]">
                 <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-3 font-mono text-2xl font-bold text-[#161514]">
+            <p className="mt-3 font-mono text-2xl font-bold text-[#1E2822]">
               {activeMenuCount} / {menuItems.length}
             </p>
-            <p className="mt-1 text-xs text-[#6B655F]">
+            <p className="mt-1 text-xs text-[#556058]">
               {outOfStockCount > 0
                 ? `${outOfStockCount} item sedang habis`
                 : "Seluruh item tersedia untuk dipesan"}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E6E1DA] bg-white p-5">
+          <div className="rounded-2xl border border-[#DFD9CC] bg-white p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+              <p className="text-xs font-semibold tracking-wider text-[#556058] uppercase">
                 Pengajuan Event Pending
               </p>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700">
                 <CalendarClock className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-3 font-mono text-2xl font-bold text-[#161514]">
+            <p className="mt-3 font-mono text-2xl font-bold text-[#1E2822]">
               {pendingBookings.length}
             </p>
-            <p className="mt-1 text-xs text-[#6B655F]">
+            <p className="mt-1 text-xs text-[#556058]">
               Dari {bookings.length} total pengajuan event
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E6E1DA] bg-white p-5">
+          <div className="rounded-2xl border border-[#DFD9CC] bg-white p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+              <p className="text-xs font-semibold tracking-wider text-[#556058] uppercase">
                 Omzet Shift Lunas
               </p>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
                 <Banknote className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-3 font-mono text-2xl font-bold text-[#161514]">
+            <p className="mt-3 font-mono text-2xl font-bold text-[#1E2822]">
               {formatIDR(analytics?.totalRevenue ?? 0)}
             </p>
-            <p className="mt-1 text-xs text-[#6B655F]">
+            <p className="mt-1 text-xs text-[#556058]">
               {analytics?.paidOrders ?? 0} pesanan lunas ·{" "}
               {analytics?.unpaidOrders ?? 0} belum bayar
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E6E1DA] bg-white p-5">
+          <div className="rounded-2xl border border-[#DFD9CC] bg-white p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+              <p className="text-xs font-semibold tracking-wider text-[#556058] uppercase">
                 Meja Terisi
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#161514]/10 text-[#161514]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E2822]/10 text-[#1E2822]">
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-3 font-mono text-2xl font-bold text-[#161514]">
+            <p className="mt-3 font-mono text-2xl font-bold text-[#1E2822]">
               {occupiedTables} / {totalTables}
             </p>
-            <p className="mt-1 text-xs text-[#6B655F]">
+            <p className="mt-1 text-xs text-[#556058]">
               {billingTables > 0
                 ? `${billingTables} meja menunggu pembayaran`
                 : "Tidak ada meja dalam antrean tagihan"}
@@ -177,11 +177,11 @@ export default function OverviewCmsTab({
       {/* Quick Actions */}
       <section aria-label="Aksi Cepat CMS">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-base font-bold tracking-wide text-[#161514] uppercase">
+          <h2 className="font-display text-base font-bold tracking-wide text-[#1E2822] uppercase">
             Aksi Cepat
           </h2>
           {analytics?.generatedAt && (
-            <p className="text-xs text-[#6B655F]">
+            <p className="text-xs text-[#556058]">
               Sinkron terakhir: {formatDateTime(analytics.generatedAt)}
             </p>
           )}
@@ -190,22 +190,22 @@ export default function OverviewCmsTab({
           <button
             type="button"
             onClick={() => onNavigateTab("menu")}
-            className="group flex flex-col justify-between rounded-2xl border border-[#E6E1DA] bg-white p-5 text-left transition hover:border-[#D95B26] hover:shadow-sm"
+            className="group flex flex-col justify-between rounded-2xl border border-[#DFD9CC] bg-white p-5 text-left transition hover:border-[#A86420] hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D95B26]/10 text-[#D95B26]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A86420]/10 text-[#A86420]">
                 <Coffee className="h-5 w-5" aria-hidden="true" />
               </span>
               <ArrowUpRight
-                className="h-4 w-4 text-[#6B655F] transition group-hover:text-[#D95B26]"
+                className="h-4 w-4 text-[#556058] transition group-hover:text-[#A86420]"
                 aria-hidden="true"
               />
             </div>
             <div className="mt-4">
-              <p className="text-sm font-bold text-[#161514]">
+              <p className="text-sm font-bold text-[#1E2822]">
                 Kelola Katalog Menu
               </p>
-              <p className="mt-1 text-xs text-[#6B655F]">
+              <p className="mt-1 text-xs text-[#556058]">
                 Tambah, ubah harga, atau atur status tersedia menu secara langsung.
               </p>
             </div>
@@ -214,22 +214,22 @@ export default function OverviewCmsTab({
           <button
             type="button"
             onClick={() => onNavigateTab("events")}
-            className="group flex flex-col justify-between rounded-2xl border border-[#E6E1DA] bg-white p-5 text-left transition hover:border-[#D95B26] hover:shadow-sm"
+            className="group flex flex-col justify-between rounded-2xl border border-[#DFD9CC] bg-white p-5 text-left transition hover:border-[#A86420] hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700">
                 <CalendarClock className="h-5 w-5" aria-hidden="true" />
               </span>
               <ArrowUpRight
-                className="h-4 w-4 text-[#6B655F] transition group-hover:text-[#D95B26]"
+                className="h-4 w-4 text-[#556058] transition group-hover:text-[#A86420]"
                 aria-hidden="true"
               />
             </div>
             <div className="mt-4">
-              <p className="text-sm font-bold text-[#161514]">
+              <p className="text-sm font-bold text-[#1E2822]">
                 Tinjau Pengajuan Event
               </p>
-              <p className="mt-1 text-xs text-[#6B655F]">
+              <p className="mt-1 text-xs text-[#556058]">
                 Konfirmasi jadwal gathering, meeting, atau reservasi venue Layung.
               </p>
             </div>
@@ -237,20 +237,20 @@ export default function OverviewCmsTab({
 
           <Link
             href="/pos"
-            className="group flex flex-col justify-between rounded-2xl border border-[#E6E1DA] bg-white p-5 text-left transition hover:border-[#D95B26] hover:shadow-sm"
+            className="group flex flex-col justify-between rounded-2xl border border-[#DFD9CC] bg-white p-5 text-left transition hover:border-[#A86420] hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#161514] text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E2822] text-white">
                 <Store className="h-5 w-5" aria-hidden="true" />
               </span>
               <ExternalLink
-                className="h-4 w-4 text-[#6B655F] transition group-hover:text-[#D95B26]"
+                className="h-4 w-4 text-[#556058] transition group-hover:text-[#A86420]"
                 aria-hidden="true"
               />
             </div>
             <div className="mt-4">
-              <p className="text-sm font-bold text-[#161514]">Buka POS Kasir</p>
-              <p className="mt-1 text-xs text-[#6B655F]">
+              <p className="text-sm font-bold text-[#1E2822]">Buka POS Kasir</p>
+              <p className="mt-1 text-xs text-[#556058]">
                 Kelola antrean barista KDS, pembayaran meja, dan cetak struk.
               </p>
             </div>
@@ -258,22 +258,22 @@ export default function OverviewCmsTab({
 
           <Link
             href="/"
-            className="group flex flex-col justify-between rounded-2xl border border-[#E6E1DA] bg-white p-5 text-left transition hover:border-[#D95B26] hover:shadow-sm"
+            className="group flex flex-col justify-between rounded-2xl border border-[#DFD9CC] bg-white p-5 text-left transition hover:border-[#A86420] hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
                 <ExternalLink className="h-5 w-5" aria-hidden="true" />
               </span>
               <ArrowUpRight
-                className="h-4 w-4 text-[#6B655F] transition group-hover:text-[#D95B26]"
+                className="h-4 w-4 text-[#556058] transition group-hover:text-[#A86420]"
                 aria-hidden="true"
               />
             </div>
             <div className="mt-4">
-              <p className="text-sm font-bold text-[#161514]">
+              <p className="text-sm font-bold text-[#1E2822]">
                 Lihat Website Publik
               </p>
-              <p className="mt-1 text-xs text-[#6B655F]">
+              <p className="mt-1 text-xs text-[#556058]">
                 Pratinjau perubahan menu, spotlight, dan jam operasional toko.
               </p>
             </div>
@@ -283,43 +283,43 @@ export default function OverviewCmsTab({
 
       {/* Bottom Split: Recent Events + Menu Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-2xl border border-[#E6E1DA] bg-white p-5 lg:col-span-7">
+        <section className="rounded-2xl border border-[#DFD9CC] bg-white p-5 lg:col-span-7">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#161514]">
+              <h3 className="text-sm font-bold text-[#1E2822]">
                 Pengajuan Event Terbaru
               </h3>
-              <p className="text-xs text-[#6B655F]">
+              <p className="text-xs text-[#556058]">
                 Permintaan reservasi ruang dan katering terbaru dari halaman Event.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab("events")}
-              className="rounded-xl border border-[#E6E1DA] px-3 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#D95B26] hover:text-[#D95B26]"
+              className="rounded-xl border border-[#DFD9CC] px-3 py-1.5 text-xs font-semibold text-[#1E2822] transition hover:border-[#A86420] hover:text-[#A86420]"
             >
               Lihat Semua
             </button>
           </div>
 
           {recentBookings.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#E6E1DA] bg-[#F7F5F2]/60 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-[#161514]">
+            <div className="mt-4 rounded-xl border border-dashed border-[#DFD9CC] bg-[#F5F2EB]/60 px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-[#1E2822]">
                 Belum ada pengajuan event
               </p>
-              <p className="mt-1 text-xs text-[#6B655F]">
+              <p className="mt-1 text-xs text-[#556058]">
                 Pengajuan dari formulir publik akan langsung muncul di sini.
               </p>
               <Link
                 href="/events"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#161514] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#D95B26]"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#1E2822] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#A86420]"
               >
                 <span>Buka Halaman Event</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           ) : (
-            <ul className="mt-4 divide-y divide-[#E6E1DA]">
+            <ul className="mt-4 divide-y divide-[#DFD9CC]">
               {recentBookings.map((booking) => {
                 const badge = STATUS_BADGE[booking.status];
                 return (
@@ -329,14 +329,14 @@ export default function OverviewCmsTab({
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#D95B26]">
+                        <span className="font-mono text-xs font-bold text-[#A86420]">
                           #{booking.bookingCode}
                         </span>
-                        <p className="truncate text-sm font-semibold text-[#161514]">
+                        <p className="truncate text-sm font-semibold text-[#1E2822]">
                           {booking.organizationName}
                         </p>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#6B655F]">
+                      <p className="mt-0.5 text-xs text-[#556058]">
                         {booking.eventType} · {booking.eventDate} ({booking.startTime}) ·{" "}
                         {booking.guestCount} tamu
                       </p>
@@ -353,20 +353,20 @@ export default function OverviewCmsTab({
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#E6E1DA] bg-white p-5 lg:col-span-5">
+        <section className="rounded-2xl border border-[#DFD9CC] bg-white p-5 lg:col-span-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#161514]">
+              <h3 className="text-sm font-bold text-[#1E2822]">
                 Ketersediaan per Kategori
               </h3>
-              <p className="text-xs text-[#6B655F]">
+              <p className="text-xs text-[#556058]">
                 Distribusi menu aktif yang tampil di katalog dan POS.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab("menu")}
-              className="rounded-xl border border-[#E6E1DA] px-3 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#D95B26] hover:text-[#D95B26]"
+              className="rounded-xl border border-[#DFD9CC] px-3 py-1.5 text-xs font-semibold text-[#1E2822] transition hover:border-[#A86420] hover:text-[#A86420]"
             >
               Atur Menu
             </button>
@@ -383,16 +383,16 @@ export default function OverviewCmsTab({
               return (
                 <li key={category}>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#161514]">
+                    <span className="font-semibold text-[#1E2822]">
                       {category}
                     </span>
-                    <span className="font-mono text-[#6B655F]">
+                    <span className="font-mono text-[#556058]">
                       {catAvailable}/{catItems.length} aktif
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F7F5F2]">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F5F2EB]">
                     <div
-                      className="h-full rounded-full bg-[#D95B26] transition-all"
+                      className="h-full rounded-full bg-[#A86420] transition-all"
                       style={{ width: `${ratio}%` }}
                     />
                   </div>

@@ -81,8 +81,8 @@ export default function ItemCustomizeModal({
     <div
       className={
         contained
-          ? "fixed inset-0 z-50 flex items-end justify-center bg-[#161514]/65 p-0 backdrop-blur-xs md:absolute"
-          : "fixed inset-0 z-50 flex items-end justify-center bg-[#161514]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          ? "fixed inset-0 z-50 flex items-end justify-center bg-[#1E2822]/65 p-0 backdrop-blur-xs md:absolute"
+          : "fixed inset-0 z-50 flex items-end justify-center bg-[#1E2822]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       }
       role="dialog"
       aria-modal="true"
@@ -92,29 +92,29 @@ export default function ItemCustomizeModal({
       <div
         className={
           contained
-            ? "max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#E6E1DA] bg-[#FFFFFF] shadow-2xl md:max-h-[88%]"
-            : "max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#E6E1DA] bg-[#FFFFFF] shadow-2xl sm:rounded-3xl"
+            ? "max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#DFD9CC] bg-[#FFFFFF] shadow-2xl md:max-h-[88%]"
+            : "max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#DFD9CC] bg-[#FFFFFF] shadow-2xl sm:rounded-3xl"
         }
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="relative h-44 w-full overflow-hidden bg-[#161514]">
+        <div className="relative h-44 w-full overflow-hidden bg-[#1E2822]">
           <img
             src={item.image}
             alt={item.name}
             className="h-full w-full object-cover opacity-90"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#161514]/85 via-[#161514]/25 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1E2822]/85 via-[#1E2822]/25 to-transparent" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup modal kustomisasi"
-            className="absolute top-3.5 right-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#161514]/80 text-white transition hover:bg-[#161514]"
+            className="absolute top-3.5 right-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#1E2822]/80 text-white transition hover:bg-[#1E2822]"
           >
             <X className="h-5 w-5" />
           </button>
           <div className="absolute right-4 bottom-3.5 left-4 flex items-end justify-between gap-3">
             <div>
-              <span className="inline-block rounded-full bg-[#D95B26] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white uppercase">
+              <span className="inline-block rounded-full bg-[#A86420] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white uppercase">
                 {item.category}
               </span>
               <h2
@@ -124,21 +124,21 @@ export default function ItemCustomizeModal({
                 {item.name}
               </h2>
             </div>
-            <span className="shrink-0 rounded-lg bg-[#161514]/80 px-2.5 py-1 font-mono text-sm font-semibold text-[#F7F5F2]">
+            <span className="shrink-0 rounded-lg bg-[#1E2822]/80 px-2.5 py-1 font-mono text-sm font-semibold text-[#F5F2EB]">
               {formatIDR(item.price)}
             </span>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
-          <p className="text-sm leading-relaxed text-[#6B655F]">
+          <p className="text-sm leading-relaxed text-[#556058]">
             {item.description}
           </p>
 
           {item.customizable && (
             <>
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+                <p className="mb-2 text-xs font-semibold tracking-wider text-[#556058] uppercase">
                   Suhu Penyajian
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -151,8 +151,8 @@ export default function ItemCustomizeModal({
                         onClick={() => setTemp(option)}
                         className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                           active
-                            ? "border-[#161514] bg-[#161514] text-white"
-                            : "border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]/40"
+                            ? "border-[#1E2822] bg-[#1E2822] text-white"
+                            : "border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#1E2822]/40"
                         }`}
                       >
                         {option === "Iced" ? "Iced (Dingin)" : "Hot (Panas)"}
@@ -163,7 +163,7 @@ export default function ItemCustomizeModal({
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+                <p className="mb-2 text-xs font-semibold tracking-wider text-[#556058] uppercase">
                   Tingkat Kemanisan
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -176,8 +176,8 @@ export default function ItemCustomizeModal({
                         onClick={() => setSugar(option)}
                         className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm ${
                           active
-                            ? "border-[#D95B26] bg-[#D95B26]/10 text-[#D95B26]"
-                            : "border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]/30"
+                            ? "border-[#A86420] bg-[#A86420]/10 text-[#A86420]"
+                            : "border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#1E2822]/30"
                         }`}
                       >
                         {option}
@@ -188,20 +188,20 @@ export default function ItemCustomizeModal({
               </div>
 
               {item.extraShotPrice > 0 && (
-                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-3 transition hover:border-[#D95B26]/60">
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-4 py-3 transition hover:border-[#A86420]/60">
                   <span className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={extraShot}
                       onChange={(event) => setExtraShot(event.target.checked)}
-                      className="h-4 w-4 rounded border-[#E6E1DA] accent-[#D95B26]"
+                      className="h-4 w-4 rounded border-[#DFD9CC] accent-[#A86420]"
                     />
-                    <span className="flex items-center gap-1.5 text-sm font-semibold text-[#161514]">
-                      <Sparkles className="h-4 w-4 text-[#D95B26]" />
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-[#1E2822]">
+                      <Sparkles className="h-4 w-4 text-[#A86420]" />
                       Extra Shot Espresso
                     </span>
                   </span>
-                  <span className="font-mono text-xs font-semibold text-[#D95B26]">
+                  <span className="font-mono text-xs font-semibold text-[#A86420]">
                     +{formatIDR(item.extraShotPrice)}
                   </span>
                 </label>
@@ -212,7 +212,7 @@ export default function ItemCustomizeModal({
           <div>
             <label
               htmlFor="item-notes-input"
-              className="mb-2 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+              className="mb-2 block text-xs font-semibold tracking-wider text-[#556058] uppercase"
             >
               Catatan untuk Barista (Opsional)
             </label>
@@ -223,28 +223,28 @@ export default function ItemCustomizeModal({
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="Contoh: sedikit es, susu oat jika tersedia"
-              className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] placeholder:text-[#6B655F]/70 focus:border-[#D95B26] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3.5 py-2.5 text-sm text-[#1E2822] placeholder:text-[#556058]/70 focus:border-[#A86420] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E1DA] pt-4">
-            <div className="flex items-center gap-2 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] p-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD9CC] pt-4">
+            <div className="flex items-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] p-1">
               <button
                 type="button"
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
                 aria-label="Kurangi jumlah"
-                className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#161514] shadow-2xs transition hover:bg-[#E6E1DA]/50"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#1E2822] shadow-2xs transition hover:bg-[#DFD9CC]/50"
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="min-w-8 text-center font-mono text-sm font-bold text-[#161514]">
+              <span className="min-w-8 text-center font-mono text-sm font-bold text-[#1E2822]">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((prev) => Math.min(20, prev + 1))}
                 aria-label="Tambah jumlah"
-                className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#161514] shadow-2xs transition hover:bg-[#E6E1DA]/50"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#1E2822] shadow-2xs transition hover:bg-[#DFD9CC]/50"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -252,7 +252,7 @@ export default function ItemCustomizeModal({
 
             <button
               type="submit"
-              className="flex min-h-[48px] flex-1 items-center justify-between gap-3 rounded-xl bg-[#C84E1B] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#AD4114]"
+              className="flex min-h-[48px] flex-1 items-center justify-between gap-3 rounded-xl bg-[#A86420] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#8C5117]"
             >
               <span>{submitLabel}</span>
               <span className="font-mono text-sm font-bold">

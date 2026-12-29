@@ -193,30 +193,30 @@ export default function CashierTab({
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       {/* Left: Fast-Tap Menu Grid */}
       <section className="space-y-4 lg:col-span-8">
-        <div className="rounded-3xl border border-[#E6E1DA] bg-white p-4">
+        <div className="rounded-3xl border border-[#DFD9CC] bg-white p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B655F]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#556058]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Cari menu cepat..."
                 aria-label="Cari menu kasir"
-                className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] py-2 pr-9 pl-10 text-sm text-[#161514] placeholder:text-[#6B655F] focus:border-[#D95B26] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] py-2 pr-9 pl-10 text-sm text-[#1E2822] placeholder:text-[#556058] focus:border-[#A86420] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Hapus pencarian menu"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[#6B655F] hover:text-[#161514]"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[#556058] hover:text-[#1E2822]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <p className="text-xs font-medium text-[#6B655F]">
+            <p className="text-xs font-medium text-[#556058]">
               {filteredMenu.length} menu tersedia
             </p>
           </div>
@@ -231,8 +231,8 @@ export default function CashierTab({
                   onClick={() => setSelectedCategory(cat)}
                   className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? "bg-[#161514] text-white"
-                      : "border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]/30"
+                      ? "bg-[#1E2822] text-white"
+                      : "border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#1E2822]/30"
                   }`}
                 >
                   {cat}
@@ -247,14 +247,14 @@ export default function CashierTab({
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-48 animate-pulse rounded-2xl border border-[#E6E1DA] bg-white"
+                className="h-48 animate-pulse rounded-2xl border border-[#DFD9CC] bg-white"
               />
             ))}
           </div>
         ) : filteredMenu.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#E6E1DA] bg-white py-14 text-center">
-            <Search className="h-9 w-9 text-[#6B655F]/40" />
-            <p className="mt-3 text-sm font-semibold text-[#161514]">
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#DFD9CC] bg-white py-14 text-center">
+            <Search className="h-9 w-9 text-[#556058]/40" />
+            <p className="mt-3 text-sm font-semibold text-[#1E2822]">
               Menu tidak ditemukan
             </p>
             <button
@@ -263,7 +263,7 @@ export default function CashierTab({
                 setSearchQuery("");
                 setSelectedCategory("Semua");
               }}
-              className="mt-3 rounded-xl bg-[#161514] px-4 py-2 text-xs font-semibold text-white"
+              className="mt-3 rounded-xl bg-[#1E2822] px-4 py-2 text-xs font-semibold text-white"
             >
               Tampilkan Semua Menu
             </button>
@@ -273,7 +273,7 @@ export default function CashierTab({
             {filteredMenu.map((item) => (
               <div
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#E6E1DA] bg-white transition hover:border-[#D95B26]/60 hover:shadow-xs"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#DFD9CC] bg-white transition hover:border-[#A86420]/60 hover:shadow-xs"
               >
                 <button
                   type="button"
@@ -284,28 +284,28 @@ export default function CashierTab({
                   }
                   className="flex flex-1 flex-col text-left"
                 >
-                  <div className="relative h-28 w-full overflow-hidden bg-[#161514]">
+                  <div className="relative h-28 w-full overflow-hidden bg-[#1E2822]">
                     <img
                       src={item.image}
                       alt={item.name}
                       loading="lazy"
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                     />
-                    <span className="absolute right-2 bottom-2 rounded-md bg-[#161514]/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                    <span className="absolute right-2 bottom-2 rounded-md bg-[#1E2822]/85 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                       {formatIDR(item.price)}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-3">
-                    <span className="text-[10px] font-semibold tracking-wider text-[#6B655F] uppercase">
+                    <span className="text-[10px] font-semibold tracking-wider text-[#556058] uppercase">
                       {item.category}
                     </span>
-                    <h3 className="mt-0.5 line-clamp-2 text-sm font-bold text-[#161514]">
+                    <h3 className="mt-0.5 line-clamp-2 text-sm font-bold text-[#1E2822]">
                       {item.name}
                     </h3>
                   </div>
                 </button>
 
-                <div className="flex items-center gap-1.5 border-t border-[#E6E1DA] px-3 py-2">
+                <div className="flex items-center gap-1.5 border-t border-[#DFD9CC] px-3 py-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -317,7 +317,7 @@ export default function CashierTab({
                           : undefined,
                       })
                     }
-                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#D95B26] py-1.5 text-[11px] font-semibold text-white hover:bg-[#BF4C1C]"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#A86420] py-1.5 text-[11px] font-semibold text-white hover:bg-[#8C5117]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Tambah</span>
@@ -327,7 +327,7 @@ export default function CashierTab({
                       type="button"
                       onClick={() => setCustomizingItem(item)}
                       aria-label={`Atur opsi ${item.name}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]/30"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#1E2822]/30"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                     </button>
@@ -341,16 +341,16 @@ export default function CashierTab({
 
       {/* Right: POS Order Panel */}
       <aside className="lg:col-span-4">
-        <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-3xl border border-[#E6E1DA] bg-white shadow-xs">
-          <div className="border-b border-[#E6E1DA] p-4">
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F7F5F2] p-1">
+        <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-3xl border border-[#DFD9CC] bg-white shadow-xs">
+          <div className="border-b border-[#DFD9CC] p-4">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F5F2EB] p-1">
               <button
                 type="button"
                 onClick={() => setOrderType("pos_dine_in")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
                   orderType === "pos_dine_in"
-                    ? "bg-[#161514] text-white shadow-2xs"
-                    : "text-[#6B655F] hover:text-[#161514]"
+                    ? "bg-[#1E2822] text-white shadow-2xs"
+                    : "text-[#556058] hover:text-[#1E2822]"
                 }`}
               >
                 <UtensilsCrossed className="h-3.5 w-3.5" />
@@ -361,8 +361,8 @@ export default function CashierTab({
                 onClick={() => setOrderType("pos_takeaway")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
                   orderType === "pos_takeaway"
-                    ? "bg-[#161514] text-white shadow-2xs"
-                    : "text-[#6B655F] hover:text-[#161514]"
+                    ? "bg-[#1E2822] text-white shadow-2xs"
+                    : "text-[#556058] hover:text-[#1E2822]"
                 }`}
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
@@ -375,7 +375,7 @@ export default function CashierTab({
                 <div>
                   <label
                     htmlFor="pos-table-select"
-                    className="mb-1 block text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase"
+                    className="mb-1 block text-[11px] font-semibold tracking-wider text-[#556058] uppercase"
                   >
                     Pilih Meja
                   </label>
@@ -383,7 +383,7 @@ export default function CashierTab({
                     id="pos-table-select"
                     value={tableId}
                     onChange={(event) => setTableId(event.target.value)}
-                    className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-2 text-xs font-semibold text-[#161514] focus:border-[#D95B26] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3 py-2 text-xs font-semibold text-[#1E2822] focus:border-[#A86420] focus:bg-white focus:outline-none"
                   >
                     {tables.map((table) => (
                       <option key={table.id} value={table.id}>
@@ -398,7 +398,7 @@ export default function CashierTab({
               <div>
                 <label
                   htmlFor="pos-customer-name"
-                  className="mb-1 block text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase"
+                  className="mb-1 block text-[11px] font-semibold tracking-wider text-[#556058] uppercase"
                 >
                   Nama Pelanggan
                 </label>
@@ -413,7 +413,7 @@ export default function CashierTab({
                       ? `Tamu ${tableId}`
                       : "Tamu Takeaway"
                   }
-                  className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-2 text-xs text-[#161514] placeholder:text-[#6B655F]/75 focus:border-[#D95B26] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3 py-2 text-xs text-[#1E2822] placeholder:text-[#556058]/75 focus:border-[#A86420] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -421,12 +421,12 @@ export default function CashierTab({
 
           <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
             {cart.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E1DA] bg-[#F7F5F2]/60 py-10 text-center">
-                <ShoppingBag className="h-8 w-8 text-[#6B655F]/45" />
-                <p className="mt-2 text-xs font-semibold text-[#161514]">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#DFD9CC] bg-[#F5F2EB]/60 py-10 text-center">
+                <ShoppingBag className="h-8 w-8 text-[#556058]/45" />
+                <p className="mt-2 text-xs font-semibold text-[#1E2822]">
                   Belum ada item dipilih
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#6B655F]">
+                <p className="mt-0.5 text-[11px] text-[#556058]">
                   Ketuk kartu menu di sebelah kiri untuk menambahkan.
                 </p>
               </div>
@@ -448,18 +448,18 @@ export default function CashierTab({
                 return (
                   <div
                     key={line.key}
-                    className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2]/50 p-3"
+                    className="rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB]/50 p-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#161514]">
+                        <p className="truncate text-xs font-bold text-[#1E2822]">
                           {line.item.name}
                         </p>
                         {mods && (
-                          <p className="text-[11px] text-[#6B655F]">{mods}</p>
+                          <p className="text-[11px] text-[#556058]">{mods}</p>
                         )}
                         {line.modifiers?.notes && (
-                          <p className="text-[11px] italic text-[#D95B26]">
+                          <p className="text-[11px] italic text-[#A86420]">
                             {line.modifiers.notes}
                           </p>
                         )}
@@ -468,18 +468,18 @@ export default function CashierTab({
                         type="button"
                         onClick={() => removeLine(line.key)}
                         aria-label={`Hapus ${line.item.name}`}
-                        className="rounded p-1 text-[#6B655F] hover:text-red-600"
+                        className="rounded p-1 text-[#556058] hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                     <div className="mt-2 flex items-center justify-between">
-                      <div className="flex items-center gap-1 rounded-lg border border-[#E6E1DA] bg-white p-0.5">
+                      <div className="flex items-center gap-1 rounded-lg border border-[#DFD9CC] bg-white p-0.5">
                         <button
                           type="button"
                           onClick={() => updateQty(line.key, -1)}
                           aria-label={`Kurangi ${line.item.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded text-[#161514] hover:bg-[#F7F5F2]"
+                          className="flex h-6 w-6 items-center justify-center rounded text-[#1E2822] hover:bg-[#F5F2EB]"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -490,12 +490,12 @@ export default function CashierTab({
                           type="button"
                           onClick={() => updateQty(line.key, 1)}
                           aria-label={`Tambah ${line.item.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded text-[#161514] hover:bg-[#F7F5F2]"
+                          className="flex h-6 w-6 items-center justify-center rounded text-[#1E2822] hover:bg-[#F5F2EB]"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
                       </div>
-                      <span className="font-mono text-xs font-bold text-[#161514]">
+                      <span className="font-mono text-xs font-bold text-[#1E2822]">
                         {formatIDR(lineTotal)}
                       </span>
                     </div>
@@ -505,23 +505,23 @@ export default function CashierTab({
             )}
           </div>
 
-          <div className="border-t border-[#E6E1DA] bg-white p-4">
+          <div className="border-t border-[#DFD9CC] bg-white p-4">
             <div className="space-y-1 text-xs">
-              <div className="flex justify-between text-[#6B655F]">
+              <div className="flex justify-between text-[#556058]">
                 <span>Subtotal ({totals.count} item)</span>
-                <span className="font-mono font-semibold text-[#161514]">
+                <span className="font-mono font-semibold text-[#1E2822]">
                   {formatIDR(totals.subtotal)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#6B655F]">
+              <div className="flex justify-between text-[#556058]">
                 <span>PB1 (10%)</span>
-                <span className="font-mono font-semibold text-[#161514]">
+                <span className="font-mono font-semibold text-[#1E2822]">
                   {formatIDR(totals.taxAmount)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[#E6E1DA] pt-2 text-sm font-bold text-[#161514]">
+              <div className="flex justify-between border-t border-[#DFD9CC] pt-2 text-sm font-bold text-[#1E2822]">
                 <span>Grand Total</span>
-                <span className="font-mono text-base text-[#D95B26]">
+                <span className="font-mono text-base text-[#A86420]">
                   {formatIDR(totals.total)}
                 </span>
               </div>
@@ -534,7 +534,7 @@ export default function CashierTab({
                 setPaymentError(null);
                 setPaymentOpen(true);
               }}
-              className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#D95B26] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#BF4C1C] disabled:bg-[#E6E1DA] disabled:text-[#6B655F]"
+              className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A86420] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#8C5117] disabled:bg-[#DFD9CC] disabled:text-[#556058]"
             >
               <CreditCard className="h-4 w-4" />
               <span>Proses Pembayaran</span>

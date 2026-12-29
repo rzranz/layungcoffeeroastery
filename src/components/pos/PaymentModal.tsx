@@ -92,7 +92,7 @@ export default function PaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#161514]/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2822]/70 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
@@ -101,22 +101,22 @@ export default function PaymentModal({
       }}
     >
       <div
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#E6E1DA] bg-white p-5 shadow-2xl sm:p-6"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#DFD9CC] bg-white p-5 shadow-2xl sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#E6E1DA] pb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#DFD9CC] pb-4">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#D95B26] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#A86420] uppercase">
               Pembayaran Kasir
             </p>
             <h2
               id="payment-modal-title"
-              className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#161514] uppercase"
+              className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#1E2822] uppercase"
             >
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-0.5 text-xs text-[#6B655F]">{subtitle}</p>
+              <p className="mt-0.5 text-xs text-[#556058]">{subtitle}</p>
             )}
           </div>
           <button
@@ -124,24 +124,24 @@ export default function PaymentModal({
             disabled={submitting}
             onClick={onClose}
             aria-label="Tutup modal pembayaran"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514] transition hover:bg-[#E6E1DA]"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F2EB] text-[#1E2822] transition hover:bg-[#DFD9CC]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-          <div className="flex items-center justify-between rounded-2xl bg-[#161514] px-4 py-3.5 text-white">
+          <div className="flex items-center justify-between rounded-2xl bg-[#1E2822] px-4 py-3.5 text-white">
             <span className="text-xs font-medium text-white/75 uppercase">
               Total Tagihan
             </span>
-            <span className="font-mono text-2xl font-bold text-[#F7F5F2]">
+            <span className="font-mono text-2xl font-bold text-[#F5F2EB]">
               {formatIDR(totalAmount)}
             </span>
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-wider text-[#6B655F] uppercase">
+            <p className="mb-2 text-xs font-semibold tracking-wider text-[#556058] uppercase">
               Pilih Metode Pembayaran
             </p>
             <div className="grid grid-cols-3 gap-2.5">
@@ -155,16 +155,16 @@ export default function PaymentModal({
                     onClick={() => setMethod(item.id)}
                     className={`flex flex-col items-center rounded-2xl border p-3 text-center transition ${
                       active
-                        ? "border-[#D95B26] bg-[#D95B26]/10 text-[#161514]"
-                        : "border-[#E6E1DA] bg-[#F7F5F2] text-[#6B655F] hover:border-[#161514]/30"
+                        ? "border-[#A86420] bg-[#A86420]/10 text-[#1E2822]"
+                        : "border-[#DFD9CC] bg-[#F5F2EB] text-[#556058] hover:border-[#1E2822]/30"
                     }`}
                   >
                     <Icon
                       className={`h-5 w-5 ${
-                        active ? "text-[#D95B26]" : "text-[#6B655F]"
+                        active ? "text-[#A86420]" : "text-[#556058]"
                       }`}
                     />
-                    <span className="mt-1.5 text-xs font-bold text-[#161514]">
+                    <span className="mt-1.5 text-xs font-bold text-[#1E2822]">
                       {item.label}
                     </span>
                   </button>
@@ -174,11 +174,11 @@ export default function PaymentModal({
           </div>
 
           {method === "cash" && (
-            <div className="space-y-3 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-4">
+            <div className="space-y-3 rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-4">
               <div>
                 <label
                   htmlFor="cash-amount-input"
-                  className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+                  className="mb-1.5 block text-xs font-semibold tracking-wider text-[#556058] uppercase"
                 >
                   Uang Diterima (Rp)
                 </label>
@@ -191,7 +191,7 @@ export default function PaymentModal({
                     setCashInput(event.target.value.replace(/[^\d]/g, ""))
                   }
                   placeholder="Masukkan nominal tunai"
-                  className="w-full rounded-xl border border-[#E6E1DA] bg-white px-3.5 py-2.5 font-mono text-base font-bold text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 font-mono text-base font-bold text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                 />
               </div>
 
@@ -201,7 +201,7 @@ export default function PaymentModal({
                     key={nom.label}
                     type="button"
                     onClick={() => setCashInput(String(nom.value))}
-                    className="rounded-xl border border-[#E6E1DA] bg-white px-2.5 py-2 font-mono text-xs font-semibold text-[#161514] transition hover:border-[#D95B26] hover:text-[#D95B26]"
+                    className="rounded-xl border border-[#DFD9CC] bg-white px-2.5 py-2 font-mono text-xs font-semibold text-[#1E2822] transition hover:border-[#A86420] hover:text-[#A86420]"
                   >
                     {nom.label}
                   </button>
@@ -228,25 +228,25 @@ export default function PaymentModal({
           )}
 
           {method === "qris" && (
-            <div className="flex flex-col items-center rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-5 text-center">
-              <div className="rounded-2xl border border-[#E6E1DA] bg-white p-3 shadow-2xs">
+            <div className="flex flex-col items-center rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-5 text-center">
+              <div className="rounded-2xl border border-[#DFD9CC] bg-white p-3 shadow-2xs">
                 <svg
                   viewBox="0 0 110 110"
                   className="h-36 w-36"
                   aria-label="Kode QRIS Layung Coffee"
                 >
                   <rect width="110" height="110" rx="8" fill="#FFFFFF" />
-                  <rect x="8" y="8" width="26" height="26" rx="4" fill="#161514" />
+                  <rect x="8" y="8" width="26" height="26" rx="4" fill="#1E2822" />
                   <rect x="13" y="13" width="16" height="16" rx="2" fill="#FFFFFF" />
-                  <rect x="17" y="17" width="8" height="8" rx="1" fill="#D95B26" />
+                  <rect x="17" y="17" width="8" height="8" rx="1" fill="#A86420" />
 
-                  <rect x="76" y="8" width="26" height="26" rx="4" fill="#161514" />
+                  <rect x="76" y="8" width="26" height="26" rx="4" fill="#1E2822" />
                   <rect x="81" y="13" width="16" height="16" rx="2" fill="#FFFFFF" />
-                  <rect x="85" y="17" width="8" height="8" rx="1" fill="#161514" />
+                  <rect x="85" y="17" width="8" height="8" rx="1" fill="#1E2822" />
 
-                  <rect x="8" y="76" width="26" height="26" rx="4" fill="#161514" />
+                  <rect x="8" y="76" width="26" height="26" rx="4" fill="#1E2822" />
                   <rect x="13" y="81" width="16" height="16" rx="2" fill="#FFFFFF" />
-                  <rect x="17" y="85" width="8" height="8" rx="1" fill="#161514" />
+                  <rect x="17" y="85" width="8" height="8" rx="1" fill="#1E2822" />
 
                   {[
                     [42, 12], [52, 12], [62, 12], [42, 22], [62, 22],
@@ -264,17 +264,17 @@ export default function PaymentModal({
                       width="7"
                       height="7"
                       rx="1.5"
-                      fill="#161514"
+                      fill="#1E2822"
                     />
                   ))}
                 </svg>
               </div>
-              <p className="mt-3 text-xs font-bold tracking-wider text-[#161514] uppercase">
+              <p className="mt-3 text-xs font-bold tracking-wider text-[#1E2822] uppercase">
                 QRIS · LAYUNG COFFEE ROASTERY BDG
               </p>
-              <p className="mt-1 text-xs text-[#6B655F]">
+              <p className="mt-1 text-xs text-[#556058]">
                 Minta pelanggan scan kode QRIS senilai{" "}
-                <span className="font-mono font-bold text-[#161514]">
+                <span className="font-mono font-bold text-[#1E2822]">
                   {formatIDR(totalAmount)}
                 </span>{" "}
                 lalu klik konfirmasi setelah pembayaran masuk.
@@ -283,14 +283,14 @@ export default function PaymentModal({
           )}
 
           {method === "card" && (
-            <div className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-4 text-sm text-[#161514]">
+            <div className="rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-4 text-sm text-[#1E2822]">
               <div className="flex items-start gap-3">
-                <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-[#D95B26]" />
+                <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-[#A86420]" />
                 <div>
                   <p className="font-semibold">Terminal EDC Layung Bar</p>
-                  <p className="mt-1 text-xs text-[#6B655F]">
+                  <p className="mt-1 text-xs text-[#556058]">
                     Proses kartu Debit/Kredit pada mesin EDC sebesar{" "}
-                    <span className="font-mono font-bold text-[#161514]">
+                    <span className="font-mono font-bold text-[#1E2822]">
                       {formatIDR(totalAmount)}
                     </span>
                     . Konfirmasi setelah struk EDC disetujui.
@@ -307,19 +307,19 @@ export default function PaymentModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#E6E1DA] pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#DFD9CC] pt-4">
             <button
               type="button"
               disabled={submitting}
               onClick={onClose}
-              className="rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-2.5 text-sm font-semibold text-[#161514] hover:border-[#161514]/30"
+              className="rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-4 py-2.5 text-sm font-semibold text-[#1E2822] hover:border-[#1E2822]/30"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting || isCashInsufficient}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#D95B26] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#BF4C1C] disabled:bg-[#E6E1DA] disabled:text-[#6B655F]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#A86420] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8C5117] disabled:bg-[#DFD9CC] disabled:text-[#556058]"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>

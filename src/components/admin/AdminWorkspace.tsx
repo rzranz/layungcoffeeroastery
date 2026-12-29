@@ -218,8 +218,8 @@ export default function AdminWorkspace() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F5F2] px-4">
-        <p className="font-mono text-xs text-[#6B655F]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F2EB] px-4">
+        <p className="font-mono text-xs text-[#556058]">
           Memeriksa sesi admin...
         </p>
       </div>
@@ -228,18 +228,18 @@ export default function AdminWorkspace() {
 
   if (!authUser) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F5F2] px-4 py-10 text-[#161514]">
-        <div className="w-full max-w-md rounded-3xl border border-[#E6E1DA] bg-white p-7 shadow-sm sm:p-8">
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F2EB] px-4 py-10 text-[#1E2822]">
+        <div className="w-full max-w-md rounded-3xl border border-[#DFD9CC] bg-white p-7 shadow-sm sm:p-8">
           <div className="flex items-center gap-3">
             <img
               src="/images/layung-logo.jpg"
               alt="Logo Layung Coffee Roastery"
               width={44}
               height={44}
-              className="h-11 w-11 rounded-full border border-[#E6E1DA] object-cover"
+              className="h-11 w-11 rounded-full border border-[#DFD9CC] object-cover"
             />
             <div>
-              <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#B84718] uppercase">
+              <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#8F5318] uppercase">
                 Akses Internal
               </p>
               <h1 className="font-display text-2xl font-extrabold uppercase">
@@ -248,7 +248,7 @@ export default function AdminWorkspace() {
             </div>
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-[#6B655F]">
+          <p className="mt-3 text-xs leading-relaxed text-[#556058]">
             Masuk sebagai <strong>Admin Operasional</strong> (kelola menu, event,
             konten toko) atau <strong>Superadmin</strong> (akses penuh termasuk
             rekening pembayaran & konfigurasi QRIS API).
@@ -258,7 +258,7 @@ export default function AdminWorkspace() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#556058] uppercase"
               >
                 Email Admin
               </label>
@@ -270,14 +270,14 @@ export default function AdminWorkspace() {
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 placeholder="superadmin@layungcoffee.id"
-                className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#C84E1B] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#556058] uppercase"
               >
                 Kata Sandi
               </label>
@@ -289,7 +289,7 @@ export default function AdminWorkspace() {
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
                 placeholder="Masukkan kata sandi"
-                className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#C84E1B] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -306,7 +306,7 @@ export default function AdminWorkspace() {
             <button
               type="submit"
               disabled={loginSubmitting}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#161514] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C84E1B] disabled:opacity-50"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#1E2822] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A86420] disabled:opacity-50"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
               <span>{loginSubmitting ? "Memverifikasi..." : "Masuk ke CMS"}</span>
@@ -314,8 +314,8 @@ export default function AdminWorkspace() {
           </form>
 
           {usingDemoCredentials && (
-            <div className="mt-6 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-4 text-xs text-[#5C5650]">
-              <p className="font-semibold text-[#161514]">
+            <div className="mt-6 rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-4 text-xs text-[#556058]">
+              <p className="font-semibold text-[#1E2822]">
                 Kredensial Default (Mode Dev / Sebelum Env Diset):
               </p>
               <div className="mt-2 space-y-1.5 font-mono text-[11px]">
@@ -335,7 +335,7 @@ export default function AdminWorkspace() {
           <div className="mt-5 text-center">
             <Link
               href="/"
-              className="text-xs font-semibold text-[#6B655F] hover:text-[#161514]"
+              className="text-xs font-semibold text-[#556058] hover:text-[#1E2822]"
             >
               Kembali ke Beranda Layung Coffee
             </Link>
@@ -346,9 +346,9 @@ export default function AdminWorkspace() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F5F2] pb-12 text-[#161514]">
+    <div className="min-h-screen bg-[#F5F2EB] pb-12 text-[#1E2822]">
       {/* Sticky Editorial-Dark Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#161514] text-[#F7F5F2]">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#1E2822] text-[#F5F2EB]">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -380,7 +380,7 @@ export default function AdminWorkspace() {
 
             <div className="flex flex-wrap items-center gap-1.5">
               <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#F28C5E]" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5 text-[#E3A857]" aria-hidden="true" />
                 <span>{isSuperadmin ? "Superadmin" : "Admin Operasional"}</span>
               </div>
 
@@ -416,7 +416,7 @@ export default function AdminWorkspace() {
                     href={link.href}
                     className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
                       link.href === "/pos"
-                        ? "border-[#D95B26]/50 bg-[#D95B26]/15 text-white hover:bg-[#D95B26]"
+                        ? "border-[#A86420]/50 bg-[#A86420]/15 text-white hover:bg-[#A86420]"
                         : "border-white/15 bg-white/5 text-white/85 hover:bg-white/15 hover:text-white"
                     }`}
                   >
@@ -442,7 +442,7 @@ export default function AdminWorkspace() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     active
-                      ? "bg-[#D95B26] text-white"
+                      ? "bg-[#A86420] text-white"
                       : "bg-white/5 text-white/75 hover:bg-white/10 hover:text-white"
                   }`}
                 >
@@ -452,9 +452,9 @@ export default function AdminWorkspace() {
                     <span
                       className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                         active
-                          ? "bg-white text-[#D95B26]"
+                          ? "bg-white text-[#A86420]"
                           : tab.highlightBadge
-                          ? "bg-[#D95B26] text-white"
+                          ? "bg-[#A86420] text-white"
                           : "bg-white/15 text-white"
                       }`}
                     >

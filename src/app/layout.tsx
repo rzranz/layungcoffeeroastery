@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  Barlow_Condensed,
+  Fraunces,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from "next/font/google";
@@ -13,10 +13,10 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const barlowCondensed = Barlow_Condensed({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-barlow-condensed",
+  weight: ["600", "700"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -46,9 +46,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`scroll-smooth ${plusJakarta.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable}`}
+      className={`scroll-smooth ${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#F7F5F2] text-[#161514] font-sans antialiased selection:bg-[#D95B26] selection:text-white">
+      <body className="min-h-screen bg-[#F5F2EB] text-[#1E2822] font-sans antialiased selection:bg-[#A86420] selection:text-white">
         {children}
       </body>
     </html>

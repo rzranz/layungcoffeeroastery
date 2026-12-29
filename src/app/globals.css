@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
   --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
 
-  --color-canvas: #F7F5F2;
+  --color-canvas: #F5F2EB;
   --color-surface: #FFFFFF;
-  --color-charcoal: #161514;
-  --color-charcoal-elevated: #22201E;
-  --color-accent: #D95B26;
-  --color-accent-hover: #BF4C1C;
-  --color-muted: #6B655F;
-  --color-border: #E6E1DA;
+  --color-charcoal: #1E2822;
+  --color-charcoal-elevated: #2B3830;
+  --color-accent: #A86420;
+  --color-accent-hover: #8C5117;
+  --color-muted: #556058;
+  --color-border: #DFD9CC;
 }
 
 @layer base {
   html {
-    background-color: #F7F5F2;
-    color: #161514;
+    background-color: #F5F2EB;
+    color: #1E2822;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #F7F5F2;
-    color: #161514;
+    background-color: #F5F2EB;
+    color: #1E2822;
     overflow-x: hidden;
   }
 
@@ -44,7 +44,7 @@
   }
 
   :where(button, a, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
-    outline: 2px solid #D95B26;
+    outline: 2px solid #A86420;
     outline-offset: 2px;
   }
 }

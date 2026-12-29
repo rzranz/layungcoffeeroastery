@@ -12,7 +12,7 @@ export default function OrderPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F2] text-sm font-medium text-[#6B655F]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F5F2EB] text-sm font-medium text-[#556058]">
           Memuat halaman pemesanan...
         </div>
       }

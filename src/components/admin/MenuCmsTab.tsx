@@ -284,8 +284,8 @@ export default function MenuCmsTab({
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-24 animate-pulse rounded-2xl border border-[#E6E1DA] bg-white p-4" />
-        <div className="h-72 animate-pulse rounded-2xl border border-[#E6E1DA] bg-white p-4" />
+        <div className="h-24 animate-pulse rounded-2xl border border-[#DFD9CC] bg-white p-4" />
+        <div className="h-72 animate-pulse rounded-2xl border border-[#DFD9CC] bg-white p-4" />
       </div>
     );
   }
@@ -293,18 +293,18 @@ export default function MenuCmsTab({
   return (
     <div className="space-y-5">
       {/* Toolbar: Search + Add Button + Category Filter */}
-      <div className="space-y-4 rounded-2xl border border-[#E6E1DA] bg-white p-4 sm:p-5">
+      <div className="space-y-4 rounded-2xl border border-[#DFD9CC] bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="w-full sm:max-w-md">
             <label
               htmlFor="cms-menu-search"
-              className="mb-1.5 block text-xs font-semibold text-[#6B655F]"
+              className="mb-1.5 block text-xs font-semibold text-[#556058]"
             >
               Cari Menu
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B655F]"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#556058]"
                 aria-hidden="true"
               />
               <input
@@ -313,7 +313,7 @@ export default function MenuCmsTab({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama kopi, pastry, kategori, atau tag..."
-                className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2]/60 py-2.5 pr-3.5 pl-10 text-sm text-[#161514] placeholder:text-[#6B655F]/70 focus:border-[#D95B26] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB]/60 py-2.5 pr-3.5 pl-10 text-sm text-[#1E2822] placeholder:text-[#556058]/70 focus:border-[#A86420] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -321,7 +321,7 @@ export default function MenuCmsTab({
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D95B26] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#BF4C1C]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#A86420] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8C5117]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Tambah Menu</span>
@@ -335,8 +335,8 @@ export default function MenuCmsTab({
             onClick={() => setSelectedCategory("Semua")}
             className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
               selectedCategory === "Semua"
-                ? "bg-[#161514] text-white"
-                : "border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#D95B26]"
+                ? "bg-[#1E2822] text-white"
+                : "border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#A86420]"
             }`}
           >
             Semua ({menuItems.length})
@@ -353,8 +353,8 @@ export default function MenuCmsTab({
                 onClick={() => setSelectedCategory(category)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "bg-[#161514] text-white"
-                    : "border border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#D95B26]"
+                    ? "bg-[#1E2822] text-white"
+                    : "border border-[#DFD9CC] bg-[#F5F2EB] text-[#1E2822] hover:border-[#A86420]"
                 }`}
               >
                 {category} ({count})
@@ -398,15 +398,15 @@ export default function MenuCmsTab({
 
       {/* Menu Table / List */}
       {filteredItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E1DA] bg-white px-6 py-14 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#DFD9CC] bg-white px-6 py-14 text-center">
           <UtensilsCrossed
-            className="h-10 w-10 text-[#6B655F]/50"
+            className="h-10 w-10 text-[#556058]/50"
             aria-hidden="true"
           />
-          <p className="mt-3 text-base font-bold text-[#161514]">
+          <p className="mt-3 text-base font-bold text-[#1E2822]">
             Tidak ada menu yang cocok
           </p>
-          <p className="mt-1 text-xs text-[#6B655F]">
+          <p className="mt-1 text-xs text-[#556058]">
             Coba ubah kata kunci pencarian atau tambahkan item menu baru.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -416,14 +416,14 @@ export default function MenuCmsTab({
                 setSearchQuery("");
                 setSelectedCategory("Semua");
               }}
-              className="rounded-xl border border-[#E6E1DA] px-3.5 py-2 text-xs font-semibold text-[#161514] hover:border-[#D95B26]"
+              className="rounded-xl border border-[#DFD9CC] px-3.5 py-2 text-xs font-semibold text-[#1E2822] hover:border-[#A86420]"
             >
               Reset Filter
             </button>
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D95B26] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#BF4C1C]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#A86420] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#8C5117]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Tambah Menu</span>
@@ -431,12 +431,12 @@ export default function MenuCmsTab({
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E6E1DA] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-[#DFD9CC] bg-white">
           {/* Desktop Table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E6E1DA] bg-[#F7F5F2]/80 text-[11px] font-semibold tracking-wider text-[#6B655F] uppercase">
+                <tr className="border-b border-[#DFD9CC] bg-[#F5F2EB]/80 text-[11px] font-semibold tracking-wider text-[#556058] uppercase">
                   <th className="px-5 py-3.5">Menu</th>
                   <th className="px-4 py-3.5">Kategori</th>
                   <th className="px-4 py-3.5">Harga</th>
@@ -444,13 +444,13 @@ export default function MenuCmsTab({
                   <th className="px-5 py-3.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6E1DA]">
+              <tbody className="divide-y divide-[#DFD9CC]">
                 {filteredItems.map((item) => {
                   const isToggling = togglingId === item.id;
                   return (
                     <tr
                       key={item.id}
-                      className="transition hover:bg-[#F7F5F2]/50"
+                      className="transition hover:bg-[#F5F2EB]/50"
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3.5">
@@ -459,36 +459,36 @@ export default function MenuCmsTab({
                             alt={item.name}
                             width={48}
                             height={48}
-                            className="h-12 w-12 shrink-0 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] object-cover"
+                            className="h-12 w-12 shrink-0 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] object-cover"
                           />
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-semibold text-[#161514]">
+                              <p className="font-semibold text-[#1E2822]">
                                 {item.name}
                               </p>
                               {item.tag && (
-                                <span className="rounded-full bg-[#D95B26]/10 px-2 py-0.5 text-[10px] font-bold text-[#D95B26]">
+                                <span className="rounded-full bg-[#A86420]/10 px-2 py-0.5 text-[10px] font-bold text-[#A86420]">
                                   {item.tag}
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-[#6B655F]">
+                            <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-[#556058]">
                               {item.description || "Tanpa deskripsi"}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="inline-flex rounded-lg border border-[#E6E1DA] bg-[#F7F5F2] px-2.5 py-1 text-xs font-medium text-[#161514]">
+                        <span className="inline-flex rounded-lg border border-[#DFD9CC] bg-[#F5F2EB] px-2.5 py-1 text-xs font-medium text-[#1E2822]">
                           {item.category}
                         </span>
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="font-mono text-sm font-bold text-[#161514]">
+                        <p className="font-mono text-sm font-bold text-[#1E2822]">
                           {formatIDR(item.price)}
                         </p>
                         {item.customizable && item.extraShotPrice > 0 && (
-                          <p className="text-[11px] text-[#6B655F]">
+                          <p className="text-[11px] text-[#556058]">
                             Extra shot +{formatIDR(item.extraShotPrice)}
                           </p>
                         )}
@@ -521,7 +521,7 @@ export default function MenuCmsTab({
                             type="button"
                             onClick={() => openEditModal(item)}
                             aria-label={`Edit menu ${item.name}`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#E6E1DA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#D95B26] hover:text-[#D95B26]"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[#DFD9CC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E2822] transition hover:border-[#A86420] hover:text-[#A86420]"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Edit</span>
@@ -545,7 +545,7 @@ export default function MenuCmsTab({
           </div>
 
           {/* Mobile Cards */}
-          <ul className="divide-y divide-[#E6E1DA] md:hidden">
+          <ul className="divide-y divide-[#DFD9CC] md:hidden">
             {filteredItems.map((item) => {
               const isToggling = togglingId === item.id;
               return (
@@ -556,29 +556,29 @@ export default function MenuCmsTab({
                       alt={item.name}
                       width={56}
                       height={56}
-                      className="h-14 w-14 shrink-0 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] object-cover"
+                      className="h-14 w-14 shrink-0 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-sm font-bold text-[#161514]">
+                        <p className="text-sm font-bold text-[#1E2822]">
                           {item.name}
                         </p>
                         {item.tag && (
-                          <span className="rounded-full bg-[#D95B26]/10 px-2 py-0.5 text-[10px] font-bold text-[#D95B26]">
+                          <span className="rounded-full bg-[#A86420]/10 px-2 py-0.5 text-[10px] font-bold text-[#A86420]">
                             {item.tag}
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-[#6B655F]">
+                      <p className="mt-0.5 text-xs text-[#556058]">
                         {item.category}
                       </p>
-                      <p className="mt-1 font-mono text-sm font-bold text-[#161514]">
+                      <p className="mt-1 font-mono text-sm font-bold text-[#1E2822]">
                         {formatIDR(item.price)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E1DA] pt-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#DFD9CC] pt-3">
                     <button
                       type="button"
                       role="switch"
@@ -605,7 +605,7 @@ export default function MenuCmsTab({
                         type="button"
                         onClick={() => openEditModal(item)}
                         aria-label={`Edit menu ${item.name}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#E6E1DA] px-2.5 py-1.5 text-xs font-semibold text-[#161514]"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#DFD9CC] px-2.5 py-1.5 text-xs font-semibold text-[#1E2822]"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Edit</span>
@@ -641,16 +641,16 @@ export default function MenuCmsTab({
             }
           }}
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E1DA] bg-white shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E6E1DA] bg-white px-5 py-4">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#DFD9CC] bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#DFD9CC] bg-white px-5 py-4">
               <div>
                 <h2
                   id="menu-modal-title"
-                  className="text-base font-bold text-[#161514]"
+                  className="text-base font-bold text-[#1E2822]"
                 >
                   {editingItem ? "Edit Item Menu" : "Tambah Menu Baru"}
                 </h2>
-                <p className="text-xs text-[#6B655F]">
+                <p className="text-xs text-[#556058]">
                   Perubahan otomatis tersinkronisasi ke halaman Menu, Order, dan
                   POS.
                 </p>
@@ -660,7 +660,7 @@ export default function MenuCmsTab({
                 disabled={submitting}
                 onClick={() => setModalOpen(false)}
                 aria-label="Tutup modal menu"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E1DA] text-[#6B655F] hover:bg-[#F7F5F2] hover:text-[#161514]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFD9CC] text-[#556058] hover:bg-[#F5F2EB] hover:text-[#1E2822]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -681,7 +681,7 @@ export default function MenuCmsTab({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="menu-form-name"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     Nama Menu
                   </label>
@@ -694,14 +694,14 @@ export default function MenuCmsTab({
                       setFormValues({ ...formValues, name: e.target.value })
                     }
                     placeholder="Contoh: Kopi Susu Layung"
-                    className="w-full rounded-xl border border-[#E6E1DA] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="menu-form-category"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     Kategori
                   </label>
@@ -714,7 +714,7 @@ export default function MenuCmsTab({
                         category: e.target.value as MenuCategory,
                       })
                     }
-                    className="w-full rounded-xl border border-[#E6E1DA] bg-white px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                   >
                     {MENU_CATEGORIES.map((category) => (
                       <option key={category} value={category}>
@@ -727,7 +727,7 @@ export default function MenuCmsTab({
                 <div>
                   <label
                     htmlFor="menu-form-price"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     Harga (IDR)
                   </label>
@@ -741,14 +741,14 @@ export default function MenuCmsTab({
                     onChange={(e) =>
                       setFormValues({ ...formValues, price: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#E6E1DA] px-3.5 py-2.5 font-mono text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] px-3.5 py-2.5 font-mono text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="menu-form-tag"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     Tag Sorotan
                   </label>
@@ -761,7 +761,7 @@ export default function MenuCmsTab({
                         tag: e.target.value as MenuTagOption,
                       })
                     }
-                    className="w-full rounded-xl border border-[#E6E1DA] bg-white px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                   >
                     {TAG_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -774,7 +774,7 @@ export default function MenuCmsTab({
                 <div>
                   <label
                     htmlFor="menu-form-extrashot"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     Harga Extra Shot (IDR)
                   </label>
@@ -791,14 +791,14 @@ export default function MenuCmsTab({
                         extraShotPrice: e.target.value,
                       })
                     }
-                    className="w-full rounded-xl border border-[#E6E1DA] px-3.5 py-2.5 font-mono text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none disabled:bg-[#F7F5F2] disabled:text-[#6B655F]"
+                    className="w-full rounded-xl border border-[#DFD9CC] px-3.5 py-2.5 font-mono text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none disabled:bg-[#F5F2EB] disabled:text-[#556058]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="menu-form-description"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     Deskripsi Singkat
                   </label>
@@ -813,14 +813,14 @@ export default function MenuCmsTab({
                       })
                     }
                     placeholder="Jelaskan profil rasa, bahan utama, atau rekomendasi penyajian..."
-                    className="w-full rounded-xl border border-[#E6E1DA] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="menu-form-image"
-                    className="mb-1.5 block text-xs font-semibold text-[#161514]"
+                    className="mb-1.5 block text-xs font-semibold text-[#1E2822]"
                   >
                     URL Foto Menu (Opsional)
                   </label>
@@ -832,13 +832,13 @@ export default function MenuCmsTab({
                       setFormValues({ ...formValues, image: e.target.value })
                     }
                     placeholder="https://... atau /images/..."
-                    className="w-full rounded-xl border border-[#E6E1DA] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DFD9CC] px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2]/60 p-3.5">
-                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#161514]">
+              <div className="space-y-2.5 rounded-xl border border-[#DFD9CC] bg-[#F5F2EB]/60 p-3.5">
+                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#1E2822]">
                   <input
                     type="checkbox"
                     checked={formValues.available}
@@ -848,12 +848,12 @@ export default function MenuCmsTab({
                         available: e.target.checked,
                       })
                     }
-                    className="h-4 w-4 accent-[#D95B26]"
+                    className="h-4 w-4 accent-[#A86420]"
                   />
                   <span>Tersedia untuk dipesan pelanggan dan kasir</span>
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#161514]">
+                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#1E2822]">
                   <input
                     type="checkbox"
                     checked={formValues.customizable}
@@ -863,25 +863,25 @@ export default function MenuCmsTab({
                         customizable: e.target.checked,
                       })
                     }
-                    className="h-4 w-4 accent-[#D95B26]"
+                    className="h-4 w-4 accent-[#A86420]"
                   />
                   <span>Aktifkan kustomisasi (Hot/Iced, Gula, Extra Shot)</span>
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#E6E1DA] pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#DFD9CC] pt-4">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E6E1DA] px-4 py-2.5 text-xs font-semibold text-[#161514] hover:bg-[#F7F5F2]"
+                  className="rounded-xl border border-[#DFD9CC] px-4 py-2.5 text-xs font-semibold text-[#1E2822] hover:bg-[#F5F2EB]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-[#D95B26] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#BF4C1C] disabled:opacity-60"
+                  className="rounded-xl bg-[#A86420] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8C5117] disabled:opacity-60"
                 >
                   {submitting
                     ? "Menyimpan..."
@@ -908,16 +908,16 @@ export default function MenuCmsTab({
             }
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E6E1DA] bg-white p-5 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-[#DFD9CC] bg-white p-5 shadow-2xl">
             <h2
               id="delete-menu-title"
-              className="text-base font-bold text-[#161514]"
+              className="text-base font-bold text-[#1E2822]"
             >
               Hapus Item Menu?
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#6B655F]">
+            <p className="mt-2 text-xs leading-relaxed text-[#556058]">
               Anda yakin ingin menghapus{" "}
-              <span className="font-semibold text-[#161514]">
+              <span className="font-semibold text-[#1E2822]">
                 {deleteTarget.name}
               </span>
               ? Item ini akan langsung hilang dari katalog publik, QR order
@@ -928,7 +928,7 @@ export default function MenuCmsTab({
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border border-[#E6E1DA] px-4 py-2 text-xs font-semibold text-[#161514] hover:bg-[#F7F5F2]"
+                className="rounded-xl border border-[#DFD9CC] px-4 py-2 text-xs font-semibold text-[#1E2822] hover:bg-[#F5F2EB]"
               >
                 Batal
               </button>

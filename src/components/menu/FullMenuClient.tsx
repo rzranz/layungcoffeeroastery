@@ -94,9 +94,9 @@ export function FullMenuClient() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F7F5F2] text-[#161514]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F5F2EB] text-[#1E2822]">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E6E1DA] bg-[#F7F5F2]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#DFD9CC] bg-[#F5F2EB]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
           <Link
             href="/"
@@ -108,13 +108,13 @@ export function FullMenuClient() {
               alt="Logo Layung Coffee Roastery"
               width={36}
               height={36}
-              className="h-9 w-9 rounded-full border border-[#E6E1DA] object-cover"
+              className="h-9 w-9 rounded-full border border-[#DFD9CC] object-cover"
             />
             <div>
-              <span className="block font-display text-2xl leading-none font-extrabold uppercase tracking-wider text-[#161514]">
+              <span className="block font-display text-2xl leading-none font-extrabold uppercase tracking-wider text-[#1E2822]">
                 LAYUNG
               </span>
-              <span className="block font-mono text-[10px] uppercase tracking-widest text-[#6B655F]">
+              <span className="block font-mono text-[10px] uppercase tracking-widest text-[#556058]">
                 Menu Lengkap
               </span>
             </div>
@@ -126,14 +126,14 @@ export function FullMenuClient() {
           >
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#6B655F] transition-colors hover:bg-[#161514]/5 hover:text-[#161514]"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#556058] transition-colors hover:bg-[#1E2822]/5 hover:text-[#1E2822]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Beranda
             </Link>
             <Link
               href="/events"
-              className="rounded-full px-3.5 py-2 text-sm font-medium text-[#6B655F] transition-colors hover:bg-[#161514]/5 hover:text-[#161514]"
+              className="rounded-full px-3.5 py-2 text-sm font-medium text-[#556058] transition-colors hover:bg-[#1E2822]/5 hover:text-[#1E2822]"
             >
               Event &amp; Venue
             </Link>
@@ -144,7 +144,7 @@ export function FullMenuClient() {
             onClick={() => setMobileNavOpen((prev) => !prev)}
             aria-label={mobileNavOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileNavOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E6E1DA] bg-white text-[#161514] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DFD9CC] bg-white text-[#1E2822] lg:hidden"
           >
             {mobileNavOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -155,19 +155,19 @@ export function FullMenuClient() {
         </div>
 
         {mobileNavOpen && (
-          <div className="border-t border-[#E6E1DA] bg-[#F7F5F2] px-5 py-4 lg:hidden">
+          <div className="border-t border-[#DFD9CC] bg-[#F5F2EB] px-5 py-4 lg:hidden">
             <div className="flex flex-col gap-1">
               <Link
                 href="/"
                 onClick={() => setMobileNavOpen(false)}
-                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#161514] hover:bg-[#161514]/5"
+                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#1E2822] hover:bg-[#1E2822]/5"
               >
                 Beranda
               </Link>
               <Link
                 href="/events"
                 onClick={() => setMobileNavOpen(false)}
-                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#161514] hover:bg-[#161514]/5"
+                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#1E2822] hover:bg-[#1E2822]/5"
               >
                 Event &amp; Reservasi Ruang
               </Link>
@@ -178,15 +178,15 @@ export function FullMenuClient() {
 
       <main className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
         {/* Editorial Intro */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E1DA] pb-10 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#DFD9CC] pb-10 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D95B26]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A86420]">
               LAYUNG COFFEE ROASTERY · ARCAMANIK
             </p>
-            <h1 className="mt-3 font-display text-5xl leading-[0.92] font-extrabold uppercase tracking-tight text-[#161514] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-3 font-display text-5xl leading-[0.92] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-6xl lg:text-7xl">
               DAFTAR MENU LENGKAP.
             </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#6B655F] sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#556058] sm:text-base">
               Seluruh sajian bar seduh, minuman non-kopi, dessert, makanan berat,
               hingga biji kopi sangrai kami tampilkan secara langsung sesuai
               ketersediaan harian di Layung.
@@ -196,7 +196,7 @@ export function FullMenuClient() {
             <button
               type="button"
               onClick={() => void fetchMenu()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#E6E1DA] bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#161514] transition-colors hover:border-[#161514]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#DFD9CC] bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1E2822] transition-colors hover:border-[#1E2822]"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -204,7 +204,7 @@ export function FullMenuClient() {
               />
               Muat Ulang
             </button>
-            <span className="font-mono text-xs text-[#6B655F]">
+            <span className="font-mono text-xs text-[#556058]">
               Scan QR di meja saat berkunjung untuk langsung memesan
             </span>
           </div>
@@ -215,13 +215,13 @@ export function FullMenuClient() {
           <div className="max-w-md">
             <label
               htmlFor="menu-search"
-              className="block text-xs font-bold uppercase tracking-wider text-[#6B655F]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#556058]"
             >
               Cari Menu atau Rasa
             </label>
             <div className="relative mt-2">
               <Search
-                className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#6B655F]"
+                className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#556058]"
                 aria-hidden="true"
               />
               <input
@@ -230,14 +230,14 @@ export function FullMenuClient() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Contoh: Kopi Susu, Tiramisu, V60, Pizza..."
-                className="w-full rounded-full border border-[#E6E1DA] bg-white py-3 pr-11 pl-11 text-sm text-[#161514] placeholder:text-[#6B655F]/70 focus:border-[#161514] focus:outline-none"
+                className="w-full rounded-full border border-[#DFD9CC] bg-white py-3 pr-11 pl-11 text-sm text-[#1E2822] placeholder:text-[#556058]/70 focus:border-[#1E2822] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Hapus pencarian"
-                  className="absolute top-1/2 right-3 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6B655F] transition-colors hover:bg-[#F7F5F2] hover:text-[#161514]"
+                  className="absolute top-1/2 right-3 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#556058] transition-colors hover:bg-[#F5F2EB] hover:text-[#1E2822]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -257,8 +257,8 @@ export function FullMenuClient() {
               onClick={() => setSelectedCategory("All")}
               className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                 selectedCategory === "All"
-                  ? "bg-[#161514] text-white"
-                  : "border border-[#E6E1DA] bg-white text-[#6B655F] hover:border-[#161514] hover:text-[#161514]"
+                  ? "bg-[#1E2822] text-white"
+                  : "border border-[#DFD9CC] bg-white text-[#556058] hover:border-[#1E2822] hover:text-[#1E2822]"
               }`}
             >
               Semua ({categoryCounts.All ?? 0})
@@ -274,8 +274,8 @@ export function FullMenuClient() {
                   onClick={() => setSelectedCategory(category)}
                   className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                     active
-                      ? "bg-[#161514] text-white"
-                      : "border border-[#E6E1DA] bg-white text-[#6B655F] hover:border-[#161514] hover:text-[#161514]"
+                      ? "bg-[#1E2822] text-white"
+                      : "border border-[#DFD9CC] bg-white text-[#556058] hover:border-[#1E2822] hover:text-[#1E2822]"
                   }`}
                 >
                   {category} ({categoryCounts[category] ?? 0})
@@ -295,7 +295,7 @@ export function FullMenuClient() {
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="overflow-hidden rounded-3xl border border-[#E6E1DA] bg-white"
+                className="overflow-hidden rounded-3xl border border-[#DFD9CC] bg-white"
               >
                 <div className="aspect-[4/3] w-full animate-pulse bg-[#ECE7E0]" />
                 <div className="space-y-3 p-5">
@@ -303,7 +303,7 @@ export function FullMenuClient() {
                   <div className="h-6 w-3/4 animate-pulse rounded bg-[#ECE7E0]" />
                   <div className="h-3 w-full animate-pulse rounded bg-[#ECE7E0]" />
                   <div className="h-3 w-2/3 animate-pulse rounded bg-[#ECE7E0]" />
-                  <div className="flex items-center justify-between border-t border-[#E6E1DA] pt-4">
+                  <div className="flex items-center justify-between border-t border-[#DFD9CC] pt-4">
                     <div className="h-4 w-20 animate-pulse rounded bg-[#ECE7E0]" />
                     <div className="h-8 w-24 animate-pulse rounded-full bg-[#ECE7E0]" />
                   </div>
@@ -322,14 +322,14 @@ export function FullMenuClient() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 font-display text-2xl font-bold uppercase text-[#161514]">
+            <h2 className="mt-4 font-display text-2xl font-bold uppercase text-[#1E2822]">
               Gagal Memuat Daftar Menu
             </h2>
-            <p className="mt-2 max-w-md text-sm text-[#6B655F]">{error}</p>
+            <p className="mt-2 max-w-md text-sm text-[#556058]">{error}</p>
             <button
               type="button"
               onClick={() => void fetchMenu()}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#161514] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#D95B26]"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1E2822] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#A86420]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Coba Lagi
@@ -339,21 +339,21 @@ export function FullMenuClient() {
 
         {/* Empty State */}
         {!loading && !error && filteredItems.length === 0 && (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-3xl border border-[#E6E1DA] bg-white px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F7F5F2] text-[#D95B26]">
+          <div className="mt-10 flex flex-col items-center justify-center rounded-3xl border border-[#DFD9CC] bg-white px-6 py-16 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F2EB] text-[#A86420]">
               <Coffee className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 font-display text-2xl font-bold uppercase text-[#161514]">
+            <h2 className="mt-4 font-display text-2xl font-bold uppercase text-[#1E2822]">
               Menu Tidak Ditemukan
             </h2>
-            <p className="mt-2 max-w-md text-sm text-[#6B655F]">
+            <p className="mt-2 max-w-md text-sm text-[#556058]">
               Tidak ada menu yang cocok dengan kategori atau kata kunci pencarian
               Anda saat ini.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-6 rounded-full bg-[#161514] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#D95B26]"
+              className="mt-6 rounded-full bg-[#1E2822] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#A86420]"
             >
               Tampilkan Semua Menu
             </button>
@@ -363,7 +363,7 @@ export function FullMenuClient() {
         {/* Menu Grid */}
         {!loading && !error && filteredItems.length > 0 && (
           <>
-            <p className="mt-8 font-mono text-xs uppercase tracking-widest text-[#6B655F]">
+            <p className="mt-8 font-mono text-xs uppercase tracking-widest text-[#556058]">
               Menampilkan {filteredItems.length} dari {items.length} menu
             </p>
 
@@ -373,7 +373,7 @@ export function FullMenuClient() {
                 return (
                   <article
                     key={item.id}
-                    className={`group flex flex-col overflow-hidden rounded-3xl border border-[#E6E1DA] bg-white transition-shadow ${
+                    className={`group flex flex-col overflow-hidden rounded-3xl border border-[#DFD9CC] bg-white transition-shadow ${
                       isSoldOut ? "opacity-80" : "hover:shadow-md"
                     }`}
                   >
@@ -395,7 +395,7 @@ export function FullMenuClient() {
                           </span>
                         ) : (
                           item.tag && (
-                            <span className="rounded-full bg-[#161514]/88 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                            <span className="rounded-full bg-[#1E2822]/88 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
                               {item.tag}
                             </span>
                           )
@@ -404,18 +404,18 @@ export function FullMenuClient() {
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
-                      <span className="text-[11px] font-semibold uppercase tracking-widest text-[#6B655F]">
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-[#556058]">
                         {item.category}
                       </span>
-                      <h2 className="mt-1 font-display text-2xl leading-tight font-bold uppercase tracking-tight text-[#161514]">
+                      <h2 className="mt-1 font-display text-2xl leading-tight font-bold uppercase tracking-tight text-[#1E2822]">
                         {item.name}
                       </h2>
-                      <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-[#6B655F]">
+                      <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-[#556058]">
                         {item.description}
                       </p>
 
-                      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#E6E1DA] pt-4">
-                        <span className="font-mono text-sm font-bold text-[#161514]">
+                      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#DFD9CC] pt-4">
+                        <span className="font-mono text-sm font-bold text-[#1E2822]">
                           {formatIDR(item.price)}
                         </span>
                         {isSoldOut ? (
@@ -425,7 +425,7 @@ export function FullMenuClient() {
                         ) : (
                           <Link
                             href={`/order?highlight=${item.id}`}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#F7F5F2] px-3.5 py-1.5 text-xs font-semibold text-[#161514] transition-colors hover:bg-[#D95B26] hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#F5F2EB] px-3.5 py-1.5 text-xs font-semibold text-[#1E2822] transition-colors hover:bg-[#A86420] hover:text-white"
                           >
                             Pesan Menu
                             <ArrowUpRight
@@ -445,7 +445,7 @@ export function FullMenuClient() {
       </main>
 
       {/* Compact Footer */}
-      <footer className="mt-12 border-t border-[#E6E1DA] bg-[#161514] py-8 text-white">
+      <footer className="mt-12 border-t border-[#DFD9CC] bg-[#1E2822] py-8 text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-white/60 sm:flex-row sm:px-6">
           <p>
             {STORE_INFO.brandFullName} · {STORE_INFO.district} ·{" "}

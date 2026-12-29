@@ -128,19 +128,19 @@ export default function PaymentCmsTab({
     <div className="space-y-6">
       {/* Superadmin Header & Status */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-3xl border border-[#E6E1DA] bg-white p-5">
+        <div className="rounded-3xl border border-[#DFD9CC] bg-white p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#161514] text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1E2822] text-white">
               <Database className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[11px] font-bold tracking-wider text-[#6B655F] uppercase">
+              <p className="font-mono text-[11px] font-bold tracking-wider text-[#556058] uppercase">
                 Status Penyimpanan Database
               </p>
-              <p className="mt-1 text-sm font-bold text-[#161514]">
+              <p className="mt-1 text-sm font-bold text-[#1E2822]">
                 {databaseInfo?.provider ?? "Local JSON Store"}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#6B655F]">
+              <p className="mt-1 text-xs leading-relaxed text-[#556058]">
                 {databaseInfo?.configured
                   ? "Koneksi database sudah terdeteksi di environment variable."
                   : "Skema PostgreSQL sudah siap di file supabase/schema.sql. Tambahkan DATABASE_URL atau Supabase keys di Vercel Environment Variables agar pesanan tersimpan permanen lintas sesi."}
@@ -149,19 +149,19 @@ export default function PaymentCmsTab({
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#E6E1DA] bg-white p-5">
+        <div className="rounded-3xl border border-[#DFD9CC] bg-white p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#C84E1B]/12 text-[#B84718]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#A86420]/12 text-[#8F5318]">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[11px] font-bold tracking-wider text-[#6B655F] uppercase">
+              <p className="font-mono text-[11px] font-bold tracking-wider text-[#556058] uppercase">
                 Akses Superadmin & Keamanan
               </p>
-              <p className="mt-1 text-sm font-bold text-[#161514]">
+              <p className="mt-1 text-sm font-bold text-[#1E2822]">
                 Hanya Superadmin yang dapat mengubah rekening & biaya admin
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#6B655F]">
+              <p className="mt-1 text-xs leading-relaxed text-[#556058]">
                 {usingDemoCredentials
                   ? "Saat ini memakai kredensial default dev. Sebelum produksi penuh, atur SUPERADMIN_PASSWORD, ADMIN_OPS_PASSWORD, dan AUTH_SECRET di Vercel Dashboard."
                   : "Kredensial produksi aktif dari Environment Variables."}
@@ -186,23 +186,23 @@ export default function PaymentCmsTab({
       )}
 
       {/* QRIS API Gateway Config */}
-      <section className="rounded-3xl border border-[#E6E1DA] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E1DA] pb-4">
+      <section className="rounded-3xl border border-[#DFD9CC] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFD9CC] pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F7F5F2] text-[#161514]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F5F2EB] text-[#1E2822]">
               <QrCode className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2 className="font-display text-2xl font-bold uppercase">
                 1. QRIS Otomatis (API Pihak Ketiga)
               </h2>
-              <p className="text-xs text-[#6B655F]">
+              <p className="text-xs text-[#556058]">
                 Verifikasi otomatis, biaya layanan/MDR mengikuti tarif payment gateway.
               </p>
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#161514]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1E2822]">
             <input
               type="checkbox"
               checked={config.qrisApiEnabled}
@@ -212,7 +212,7 @@ export default function PaymentCmsTab({
                   qrisApiEnabled: e.target.checked,
                 }))
               }
-              className="h-4 w-4 accent-[#C84E1B]"
+              className="h-4 w-4 accent-[#A86420]"
             />
             <span>Aktifkan Opsi QRIS API</span>
           </label>
@@ -222,7 +222,7 @@ export default function PaymentCmsTab({
           <div>
             <label
               htmlFor="qris-provider"
-              className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+              className="mb-1.5 block text-xs font-semibold tracking-wider text-[#556058] uppercase"
             >
               Provider Gateway
             </label>
@@ -235,7 +235,7 @@ export default function PaymentCmsTab({
                   qrisProvider: e.target.value as PaymentGatewayProvider,
                 }))
               }
-              className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#C84E1B] focus:bg-white focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3.5 py-2.5 text-sm text-[#1E2822] focus:border-[#A86420] focus:bg-white focus:outline-none"
             >
               {GATEWAY_PROVIDERS.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -248,7 +248,7 @@ export default function PaymentCmsTab({
           <div>
             <label
               htmlFor="qris-fee-percent"
-              className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+              className="mb-1.5 block text-xs font-semibold tracking-wider text-[#556058] uppercase"
             >
               Biaya Admin / MDR QRIS (%)
             </label>
@@ -265,9 +265,9 @@ export default function PaymentCmsTab({
                   qrisAdminFeePercent: Number(e.target.value) || 0,
                 }))
               }
-              className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 font-mono text-sm text-[#161514] focus:border-[#C84E1B] focus:bg-white focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-[#DFD9CC] bg-[#F5F2EB] px-3.5 py-2.5 font-mono text-sm text-[#1E2822] focus:border-[#A86420] focus:bg-white focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-[#6B655F]">
+            <p className="mt-1 text-[11px] text-[#556058]">
               Umumnya 0.7% untuk QRIS reguler. Ditampilkan transparan di layar checkout tamu.
             </p>
           </div>
@@ -275,23 +275,23 @@ export default function PaymentCmsTab({
       </section>
 
       {/* Manual Transfer & E-Wallet Accounts */}
-      <section className="rounded-3xl border border-[#E6E1DA] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E1DA] pb-4">
+      <section className="rounded-3xl border border-[#DFD9CC] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFD9CC] pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F7F5F2] text-[#161514]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F5F2EB] text-[#1E2822]">
               <Landmark className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2 className="font-display text-2xl font-bold uppercase">
                 2. Transfer Manual & E-Wallet Layung
               </h2>
-              <p className="text-xs text-[#6B655F]">
+              <p className="text-xs text-[#556058]">
                 Lebih hemat biaya admin (Rp 0). Tamu unggah bukti bayar, kasir cek manual di POS.
               </p>
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#161514]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1E2822]">
             <input
               type="checkbox"
               checked={config.manualTransferEnabled}
@@ -301,7 +301,7 @@ export default function PaymentCmsTab({
                   manualTransferEnabled: e.target.checked,
                 }))
               }
-              className="h-4 w-4 accent-[#C84E1B]"
+              className="h-4 w-4 accent-[#A86420]"
             />
             <span>Aktifkan Transfer Manual</span>
           </label>
@@ -313,35 +313,35 @@ export default function PaymentCmsTab({
               key={acc.id}
               className={`flex items-start justify-between gap-3 rounded-2xl border p-4 ${
                 acc.active
-                  ? "border-[#E6E1DA] bg-[#F7F5F2]/60"
-                  : "border-dashed border-[#E6E1DA] bg-[#F7F5F2]/30 opacity-65"
+                  ? "border-[#DFD9CC] bg-[#F5F2EB]/60"
+                  : "border-dashed border-[#DFD9CC] bg-[#F5F2EB]/30 opacity-65"
               }`}
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   {acc.type === "bank" ? (
-                    <Landmark className="h-4 w-4 text-[#161514]" />
+                    <Landmark className="h-4 w-4 text-[#1E2822]" />
                   ) : (
-                    <Wallet className="h-4 w-4 text-[#B84718]" />
+                    <Wallet className="h-4 w-4 text-[#8F5318]" />
                   )}
-                  <p className="text-sm font-bold text-[#161514]">
+                  <p className="text-sm font-bold text-[#1E2822]">
                     {acc.providerName}
                   </p>
-                  <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#6B655F] uppercase">
+                  <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#556058] uppercase">
                     {acc.type}
                   </span>
                 </div>
-                <p className="mt-1 font-mono text-sm font-bold text-[#161514]">
+                <p className="mt-1 font-mono text-sm font-bold text-[#1E2822]">
                   {acc.accountNumber}
                 </p>
-                <p className="text-xs text-[#6B655F]">a.n. {acc.accountHolder}</p>
+                <p className="text-xs text-[#556058]">a.n. {acc.accountHolder}</p>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleToggleAccount(acc.id)}
-                  className="min-h-[36px] rounded-lg border border-[#E6E1DA] bg-white px-2.5 text-[11px] font-semibold text-[#161514] hover:border-[#161514]"
+                  className="min-h-[36px] rounded-lg border border-[#DFD9CC] bg-white px-2.5 text-[11px] font-semibold text-[#1E2822] hover:border-[#1E2822]"
                 >
                   {acc.active ? "Aktif" : "Nonaktif"}
                 </button>
@@ -349,7 +349,7 @@ export default function PaymentCmsTab({
                   type="button"
                   onClick={() => handleDeleteAccount(acc.id)}
                   aria-label={`Hapus rekening ${acc.providerName}`}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B655F] hover:bg-red-50 hover:text-red-600"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#556058] hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -359,8 +359,8 @@ export default function PaymentCmsTab({
         </div>
 
         {/* Add New Account Form */}
-        <div className="mt-5 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-4">
-          <p className="text-xs font-bold tracking-wider text-[#161514] uppercase">
+        <div className="mt-5 rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-4">
+          <p className="text-xs font-bold tracking-wider text-[#1E2822] uppercase">
             Tambah Rekening Bank / E-Wallet
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -370,7 +370,7 @@ export default function PaymentCmsTab({
                 setNewType(e.target.value === "ewallet" ? "ewallet" : "bank")
               }
               aria-label="Jenis rekening"
-              className="min-h-[44px] rounded-xl border border-[#E6E1DA] bg-white px-3 text-xs font-semibold text-[#161514]"
+              className="min-h-[44px] rounded-xl border border-[#DFD9CC] bg-white px-3 text-xs font-semibold text-[#1E2822]"
             >
               <option value="bank">Bank Transfer</option>
               <option value="ewallet">E-Wallet</option>
@@ -380,20 +380,20 @@ export default function PaymentCmsTab({
               value={newProvider}
               onChange={(e) => setNewProvider(e.target.value)}
               placeholder="Nama Bank/Wallet (mis. BRI / OVO)"
-              className="min-h-[44px] rounded-xl border border-[#E6E1DA] bg-white px-3 text-xs text-[#161514]"
+              className="min-h-[44px] rounded-xl border border-[#DFD9CC] bg-white px-3 text-xs text-[#1E2822]"
             />
             <input
               type="text"
               value={newNumber}
               onChange={(e) => setNewNumber(e.target.value)}
               placeholder="No. Rekening / No. HP"
-              className="min-h-[44px] rounded-xl border border-[#E6E1DA] bg-white px-3 font-mono text-xs text-[#161514]"
+              className="min-h-[44px] rounded-xl border border-[#DFD9CC] bg-white px-3 font-mono text-xs text-[#1E2822]"
             />
             <button
               type="button"
               onClick={handleAddAccount}
               disabled={!newProvider.trim() || !newNumber.trim()}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#161514] px-4 text-xs font-semibold text-white transition hover:bg-[#2C2A28] disabled:opacity-45"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#1E2822] px-4 text-xs font-semibold text-white transition hover:bg-[#2C2A28] disabled:opacity-45"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Tambah</span>
@@ -405,7 +405,7 @@ export default function PaymentCmsTab({
               value={newHolder}
               onChange={(e) => setNewHolder(e.target.value)}
               placeholder="Atas Nama Pemilik Rekening"
-              className="min-h-[40px] w-full rounded-xl border border-[#E6E1DA] bg-white px-3 text-xs text-[#161514] sm:max-w-sm"
+              className="min-h-[40px] w-full rounded-xl border border-[#DFD9CC] bg-white px-3 text-xs text-[#1E2822] sm:max-w-sm"
             />
           </div>
         </div>
@@ -415,7 +415,7 @@ export default function PaymentCmsTab({
             type="button"
             disabled={saving}
             onClick={() => void handleSave()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C84E1B] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#AD4114] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#A86420] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8C5117] disabled:opacity-50"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             <span>

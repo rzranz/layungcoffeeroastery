@@ -21,11 +21,11 @@ export function AmbienceSection() {
   };
 
   return (
-    <section id="suasana" className="bg-[#161514] py-20 text-white sm:py-28">
+    <section id="suasana" className="bg-[#1E2822] py-20 text-white sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D95B26]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E3A857]">
               SUASANA &amp; RUANG LAYUNG
             </p>
             <h2 className="mt-3 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-white sm:text-6xl">
@@ -45,7 +45,7 @@ export function AmbienceSection() {
                 type="button"
                 onClick={handlePrev}
                 aria-label="Ruang sebelumnya"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#22201E] text-white transition-colors hover:border-[#D95B26] hover:bg-[#D95B26]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#2B3830] text-white transition-colors hover:border-[#E3A857] hover:bg-[#E3A857]"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -53,7 +53,7 @@ export function AmbienceSection() {
                 type="button"
                 onClick={handleNext}
                 aria-label="Ruang berikutnya"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#22201E] text-white transition-colors hover:border-[#D95B26] hover:bg-[#D95B26]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#2B3830] text-white transition-colors hover:border-[#E3A857] hover:bg-[#E3A857]"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -62,7 +62,7 @@ export function AmbienceSection() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="relative overflow-hidden rounded-3xl bg-[#22201E] lg:col-span-8">
+          <div className="relative overflow-hidden rounded-3xl bg-[#2B3830] lg:col-span-8">
             <div className="aspect-[16/10] w-full overflow-hidden">
               <img
                 src={current.image}
@@ -70,8 +70,8 @@ export function AmbienceSection() {
                 className="h-full w-full object-cover transition-transform duration-500"
               />
             </div>
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#161514] via-[#161514]/80 to-transparent p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#D95B26]">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1E2822] via-[#1E2822]/80 to-transparent p-6 sm:p-8">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#E3A857]">
                 <span>{current.subtitle}</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-white/75">{current.capacity}</span>
@@ -96,11 +96,11 @@ export function AmbienceSection() {
                   aria-pressed={isActive}
                   className={`group flex items-center gap-3.5 rounded-2xl border p-3 text-left transition-colors ${
                     isActive
-                      ? "border-[#D95B26] bg-[#22201E]"
+                      ? "border-[#E3A857] bg-[#2B3830]"
                       : "border-white/10 bg-[#1B1917] hover:border-white/25"
                   }`}
                 >
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#161514]">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#1E2822]">
                     <img
                       src={space.image}
                       alt={space.title}
@@ -110,7 +110,7 @@ export function AmbienceSection() {
                   <div className="min-w-0 flex-1">
                     <span
                       className={`font-mono text-xs ${
-                        isActive ? "text-[#D95B26]" : "text-white/45"
+                        isActive ? "text-[#E3A857]" : "text-white/45"
                       }`}
                     >
                       {space.number}
