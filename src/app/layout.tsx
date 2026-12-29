@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import {
-  Fraunces,
   JetBrains_Mono,
+  Outfit,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
@@ -13,10 +13,10 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-fraunces",
+  weight: ["600", "700", "800"],
+  variable: "--font-outfit",
   display: "swap",
 });
 
@@ -46,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`scroll-smooth ${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
+      className={`scroll-smooth ${plusJakarta.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#F5F2EB] text-[#1E2822] font-sans antialiased selection:bg-[#A86420] selection:text-white">
         {children}
