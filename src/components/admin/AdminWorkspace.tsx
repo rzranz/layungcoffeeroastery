@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
+  Briefcase,
   CalendarClock,
   CreditCard,
   LayoutDashboard,
@@ -17,19 +18,22 @@ import {
 } from "lucide-react";
 import type {
   AuthUser,
+  CareerApplication,
+  CareerJob,
   CmsStoreSettings,
   EventBooking,
   MenuItem,
   ShiftAnalytics,
   TableWithOrders,
 } from "@/types";
+import CareersCmsTab from "./CareersCmsTab";
 import EventsCmsTab from "./EventsCmsTab";
 import MenuCmsTab from "./MenuCmsTab";
 import OverviewCmsTab, { type AdminTabId } from "./OverviewCmsTab";
 import PaymentCmsTab from "./PaymentCmsTab";
 import StoreCmsTab from "./StoreCmsTab";
 
-type ExtendedAdminTabId = AdminTabId | "payments";
+type ExtendedAdminTabId = AdminTabId | "careers" | "payments";
 
 const QUICK_LINKS = [
   { href: "/", label: "Website" },
@@ -60,6 +64,10 @@ export default function AdminWorkspace() {
   const [tables, setTables] = useState<TableWithOrders[]>([]);
   const [analytics, setAnalytics] = useState<ShiftAnalytics | null>(null);
   const [cmsSettings, setCmsSettings] = useState<CmsStoreSettings | null>(null);
+  const [careerJobs, setCareerJobs] = useState<CareerJob[]>([]);
+  const [careerApplications, setCareerApplications] = useState<
+    CareerApplication[]
+  >([]);
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -138,26 +146,41 @@ export default function AdminWorkspace() {
         fetch("/api/tables", { cache: "no-store" }),
         fetch("/api/analytics", { cache: "no-store" }),
         fetch("/api/cms", { cache: "no-store" }),
+        fetch("/api/careers", { cache: "no-store" }),
+        fetch("/api/careers/applications", { cache: "no-store" }),
       ]);
 
-      if (responses.some((res) => !res.ok)) {
+      if (responses.slice(0, 5).some((res) => !res.ok)) {
         throw new Error("Gagal memuat sebagian data CMS Admin.");
       }
 
-      const [menuJson, eventsJson, tablesJson, analyticsJson, cmsJson] =
-        (await Promise.all(responses.map((res) => res.json()))) as [
-          { items: MenuItem[] },
-          { bookings: EventBooking[] },
-          { tables: TableWithOrders[] },
-          { analytics: ShiftAnalytics },
-          { settings: CmsStoreSettings }
-        ];
+      const [
+        menuJson,
+        eventsJson,
+        tablesJson,
+        analyticsJson,
+        cmsJson,
+        jobsJson,
+        appsJson,
+      ] = (await Promise.all(
+        responses.map((res) => (res.ok ? res.json() : {}))
+      )) as [
+        { items?: MenuItem[] },
+        { bookings?: EventBooking[] },
+        { tables?: TableWithOrders[] },
+        { analytics?: ShiftAnalytics },
+        { settings?: CmsStoreSettings },
+        { jobs?: CareerJob[] },
+        { applications?: CareerApplication[] }
+      ];
 
       setMenuItems(menuJson.items ?? []);
       setBookings(eventsJson.bookings ?? []);
       setTables(tablesJson.tables ?? []);
       setAnalytics(analyticsJson.analytics ?? null);
       setCmsSettings(cmsJson.settings ?? null);
+      setCareerJobs(jobsJson.jobs ?? []);
+      setCareerApplications(appsJson.applications ?? []);
       setError(null);
     } catch (err) {
       setError(
@@ -203,6 +226,14 @@ export default function AdminWorkspace() {
       icon: CalendarClock,
       badge: pendingEventsCount,
       highlightBadge: pendingEventsCount > 0,
+    },
+    {
+      id: "careers",
+      label: "Karir & Pelamar",
+      icon: Briefcase,
+      badge: careerApplications.filter((a) => a.status === "new").length,
+      highlightBadge:
+        careerApplications.filter((a) => a.status === "new").length > 0,
     },
     { id: "store", label: "Konten & Toko", icon: SlidersHorizontal },
     ...(isSuperadmin
@@ -512,6 +543,14 @@ export default function AdminWorkspace() {
             bookings={bookings}
             loading={initialLoading}
             onBookingsChanged={() => fetchAllData(false)}
+          />
+        )}
+
+        {activeTab === "careers" && (
+          <CareersCmsTab
+            jobs={careerJobs}
+            applications={careerApplications}
+            onChanged={() => fetchAllData(false)}
           />
         )}
 

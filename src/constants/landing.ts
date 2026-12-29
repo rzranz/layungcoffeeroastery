@@ -23,6 +23,7 @@ export const LANDING_NAV_LINKS = [
   { href: "/#suasana", label: "Suasana" },
   { href: "/menu", label: "Menu" },
   { href: "/events", label: "Event" },
+  { href: "/career", label: "Karir" },
   { href: "/#lokasi", label: "Lokasi" },
 ] as const;
 

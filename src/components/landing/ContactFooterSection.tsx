@@ -88,6 +88,9 @@ export function ContactFooterSection() {
             <Link href="/events" className="transition-colors hover:text-white">
               Event
             </Link>
+            <Link href="/career" className="transition-colors hover:text-white">
+              Karir
+            </Link>
           </div>
         </div>
       </div>
