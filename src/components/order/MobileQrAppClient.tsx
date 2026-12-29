@@ -527,18 +527,17 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                   COFFEE ROASTERY
                 </p>
 
-                <motion.div
+                <motion.p
                   initial={{ opacity: 0, y: 8 }}
                   animate={{
                     opacity: splashStage === "dark" ? 1 : 0,
                     y: splashStage === "dark" ? 0 : 8,
                   }}
                   transition={{ duration: 0.35, delay: 0.15 }}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 font-mono text-xs font-semibold text-white"
+                  className="mt-6 border-t border-white/15 pt-4 font-mono text-xs font-semibold tracking-[0.24em] text-white/85 uppercase"
                 >
-                  <span className="h-2 w-2 rounded-full bg-[#D95B26]" />
-                  <span>MEJA {tableId}</span>
-                </motion.div>
+                  MEJA {tableId}
+                </motion.p>
               </motion.div>
             </motion.div>
           )}
@@ -1505,9 +1504,9 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
       <aside className="hidden w-[340px] shrink-0 space-y-4 md:block">
         <div className="rounded-3xl border border-[#E6E1DA] bg-white p-6 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="rounded-full bg-[#D95B26]/12 px-3 py-1 font-mono text-[11px] font-bold text-[#D95B26] uppercase">
+            <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#B84718] uppercase">
               Mode QR Mobile App
-            </span>
+            </p>
             <button
               type="button"
               onClick={() => setSplashKey((prev) => prev + 1)}
