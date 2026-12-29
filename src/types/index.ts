@@ -13,9 +13,45 @@ export type OrderStatus =
   | "completed"
   | "cancelled";
 
-export type PaymentMethod = "cash" | "qris" | "card";
+export type AdminRole = "superadmin" | "admin_operasional";
 
-export type PaymentStatus = "unpaid" | "paid";
+export interface AuthUser {
+  email: string;
+  name: string;
+  role: AdminRole;
+}
+
+export type PaymentMethod = "cash" | "qris" | "card" | "manual_transfer";
+
+export type PaymentStatus =
+  | "unpaid"
+  | "pending_verification"
+  | "paid"
+  | "rejected";
+
+export type PaymentGatewayProvider =
+  | "midtrans"
+  | "xendit"
+  | "tripay"
+  | "manual_preview";
+
+export interface PaymentAccount {
+  id: string;
+  type: "bank" | "ewallet";
+  providerName: string;
+  accountNumber: string;
+  accountHolder: string;
+  active: boolean;
+}
+
+export interface PaymentConfig {
+  qrisApiEnabled: boolean;
+  qrisProvider: PaymentGatewayProvider;
+  qrisAdminFeePercent: number;
+  manualTransferEnabled: boolean;
+  manualAdminFee: number;
+  accounts: PaymentAccount[];
+}
 
 export type OrderSource = "table_qr" | "pos_dine_in" | "pos_takeaway";
 
@@ -66,10 +102,14 @@ export interface Order {
   subtotal: number;
   taxRate: 0.1;
   taxAmount: number;
+  paymentFee: number;
   total: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod | null;
+  paymentChannel?: string | null;
+  paymentProofDataUrl?: string | null;
+  paymentRejectionReason?: string | null;
   amountPaid: number | null;
   changeAmount: number | null;
   createdAt: string;
@@ -129,6 +169,8 @@ export interface CreateOrderInput {
   items: CreateOrderItemInput[];
   paymentStatus?: PaymentStatus;
   paymentMethod?: PaymentMethod | null;
+  paymentChannel?: string | null;
+  paymentProofDataUrl?: string | null;
   amountPaid?: number | null;
 }
 
@@ -136,6 +178,9 @@ export interface UpdateOrderInput {
   status?: OrderStatus;
   paymentStatus?: PaymentStatus;
   paymentMethod?: PaymentMethod;
+  paymentChannel?: string | null;
+  paymentProofDataUrl?: string | null;
+  paymentRejectionReason?: string | null;
   amountPaid?: number;
 }
 
@@ -255,6 +300,7 @@ export interface CmsStoreSettings {
   spotlightPrice: number;
   instagramHandle: string;
   whatsappUrl: string;
+  paymentConfig: PaymentConfig;
   updatedAt: string;
 }
 

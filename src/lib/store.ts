@@ -20,6 +20,9 @@ import type {
   OrderItem,
   OrderSource,
   OrderStatus,
+  PaymentAccount,
+  PaymentConfig,
+  PaymentGatewayProvider,
   PaymentMethod,
   PaymentStatus,
   ShiftAnalytics,
@@ -126,6 +129,50 @@ function createInitialTables(): TableInfo[] {
   ];
 }
 
+function createDefaultPaymentConfig(): PaymentConfig {
+  return {
+    qrisApiEnabled: true,
+    qrisProvider: "midtrans",
+    qrisAdminFeePercent: 0.7,
+    manualTransferEnabled: true,
+    manualAdminFee: 0,
+    accounts: [
+      {
+        id: "acc_bca",
+        type: "bank",
+        providerName: "Bank BCA",
+        accountNumber: "7750-8812-49",
+        accountHolder: "Layung Coffee Roastery",
+        active: true,
+      },
+      {
+        id: "acc_mandiri",
+        type: "bank",
+        providerName: "Bank Mandiri",
+        accountNumber: "131-00-2204891-5",
+        accountHolder: "Layung Coffee Roastery",
+        active: true,
+      },
+      {
+        id: "acc_gopay",
+        type: "ewallet",
+        providerName: "GoPay",
+        accountNumber: "0812-2040-8812",
+        accountHolder: "Layung Coffee Roastery",
+        active: true,
+      },
+      {
+        id: "acc_dana",
+        type: "ewallet",
+        providerName: "DANA",
+        accountNumber: "0812-2040-8812",
+        accountHolder: "Layung Coffee Roastery",
+        active: true,
+      },
+    ],
+  };
+}
+
 function createInitialCmsSettings(): CmsStoreSettings {
   return {
     brandFullName: STORE_INFO.brandFullName,
@@ -139,6 +186,7 @@ function createInitialCmsSettings(): CmsStoreSettings {
     spotlightPrice: SIGNATURE_SPOTLIGHT.price,
     instagramHandle: STORE_INFO.instagramHandle,
     whatsappUrl: STORE_INFO.whatsappUrl,
+    paymentConfig: createDefaultPaymentConfig(),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -193,7 +241,23 @@ function ensureStoreFile(): StoreData {
       eventSeq: typeof parsed.eventSeq === "number" ? parsed.eventSeq : 0,
       cmsSettings:
         parsed.cmsSettings && typeof parsed.cmsSettings === "object"
-          ? { ...defaultCms, ...parsed.cmsSettings }
+          ? {
+              ...defaultCms,
+              ...parsed.cmsSettings,
+              paymentConfig:
+                parsed.cmsSettings.paymentConfig &&
+                typeof parsed.cmsSettings.paymentConfig === "object"
+                  ? {
+                      ...defaultCms.paymentConfig,
+                      ...parsed.cmsSettings.paymentConfig,
+                      accounts: Array.isArray(
+                        parsed.cmsSettings.paymentConfig.accounts
+                      )
+                        ? parsed.cmsSettings.paymentConfig.accounts
+                        : defaultCms.paymentConfig.accounts,
+                    }
+                  : defaultCms.paymentConfig,
+            }
           : defaultCms,
     };
 
@@ -358,18 +422,30 @@ export function createOrder(input: CreateOrderInput): Order {
 
   const subtotal = orderItems.reduce((sum, item) => sum + item.lineTotal, 0);
   const taxAmount = Math.round(subtotal * TAX_RATE);
-  const total = subtotal + taxAmount;
+  const baseTotal = subtotal + taxAmount;
+
+  const payCfg = store.cmsSettings.paymentConfig ?? createDefaultPaymentConfig();
+  let paymentFee = 0;
+  if (input.source === "table_qr" && input.paymentMethod === "qris") {
+    paymentFee = Math.round(baseTotal * (payCfg.qrisAdminFeePercent / 100));
+  } else if (input.paymentMethod === "manual_transfer") {
+    paymentFee = Math.max(0, Math.round(payCfg.manualAdminFee));
+  }
+  const total = baseTotal + paymentFee;
 
   const now = new Date().toISOString();
   const isPaid = input.paymentStatus === "paid";
+  const isPendingVerification =
+    input.paymentStatus === "pending_verification" ||
+    (input.paymentMethod === "manual_transfer" && Boolean(input.paymentProofDataUrl));
 
-  let paymentMethod: PaymentMethod | null = null;
+  let paymentMethod: PaymentMethod | null = input.paymentMethod ?? null;
   let amountPaid: number | null = null;
   let changeAmount: number | null = null;
   let paidAt: string | null = null;
 
   if (isPaid) {
-    const validMethods: PaymentMethod[] = ["cash", "qris", "card"];
+    const validMethods: PaymentMethod[] = ["cash", "qris", "card", "manual_transfer"];
     if (!input.paymentMethod || !validMethods.includes(input.paymentMethod)) {
       throw new StoreError(400, "Metode pembayaran wajib dipilih untuk pesanan lunas.");
     }
@@ -391,6 +467,12 @@ export function createOrder(input: CreateOrderInput): Order {
     paidAt = now;
   }
 
+  const paymentProofDataUrl =
+    typeof input.paymentProofDataUrl === "string" &&
+    input.paymentProofDataUrl.startsWith("data:image/")
+      ? input.paymentProofDataUrl.slice(0, 600_000)
+      : null;
+
   store.orderSeq += 1;
   const orderNumber = `LYG-${String(store.orderSeq).padStart(4, "0")}`;
 
@@ -405,10 +487,18 @@ export function createOrder(input: CreateOrderInput): Order {
     subtotal,
     taxRate: TAX_RATE,
     taxAmount,
+    paymentFee,
     total,
     status: "pending",
-    paymentStatus: isPaid ? "paid" : "unpaid",
+    paymentStatus: isPaid
+      ? "paid"
+      : isPendingVerification
+      ? "pending_verification"
+      : "unpaid",
     paymentMethod,
+    paymentChannel: input.paymentChannel?.trim() || null,
+    paymentProofDataUrl,
+    paymentRejectionReason: null,
     amountPaid,
     changeAmount,
     createdAt: now,
@@ -454,12 +544,13 @@ export function updateOrder(id: string, patch: UpdateOrderInput): Order {
     if (order.status === "cancelled") {
       throw new StoreError(400, "Pesanan yang sudah dibatalkan tidak dapat dibayar.");
     }
-    const validMethods: PaymentMethod[] = ["cash", "qris", "card"];
-    if (!patch.paymentMethod || !validMethods.includes(patch.paymentMethod)) {
+    const validMethods: PaymentMethod[] = ["cash", "qris", "card", "manual_transfer"];
+    const resolvedMethod = patch.paymentMethod ?? order.paymentMethod;
+    if (!resolvedMethod || !validMethods.includes(resolvedMethod)) {
       throw new StoreError(400, "Metode pembayaran wajib dipilih.");
     }
 
-    if (patch.paymentMethod === "cash") {
+    if (resolvedMethod === "cash") {
       const cashGiven = Number(patch.amountPaid);
       if (!Number.isFinite(cashGiven) || cashGiven < order.total) {
         throw new StoreError(
@@ -475,8 +566,29 @@ export function updateOrder(id: string, patch: UpdateOrderInput): Order {
     }
 
     order.paymentStatus = "paid";
-    order.paymentMethod = patch.paymentMethod;
+    order.paymentMethod = resolvedMethod;
+    order.paymentRejectionReason = null;
     order.paidAt = now;
+  } else if (patch.paymentStatus === "rejected") {
+    order.paymentStatus = "rejected";
+    order.paymentRejectionReason =
+      patch.paymentRejectionReason?.trim() ||
+      "Bukti transfer belum sesuai. Silakan unggah ulang bukti pembayaran.";
+  } else if (patch.paymentStatus === "pending_verification") {
+    order.paymentStatus = "pending_verification";
+    order.paymentRejectionReason = null;
+    if (patch.paymentMethod) {
+      order.paymentMethod = patch.paymentMethod;
+    }
+    if (patch.paymentChannel !== undefined) {
+      order.paymentChannel = patch.paymentChannel?.trim() || null;
+    }
+    if (
+      typeof patch.paymentProofDataUrl === "string" &&
+      patch.paymentProofDataUrl.startsWith("data:image/")
+    ) {
+      order.paymentProofDataUrl = patch.paymentProofDataUrl.slice(0, 600_000);
+    }
   }
 
   order.updatedAt = now;
@@ -638,6 +750,7 @@ export function getAnalytics(): ShiftAnalytics {
     cash: 0,
     qris: 0,
     card: 0,
+    manual_transfer: 0,
   };
 
   for (const ord of paidOrdersList) {
@@ -1083,6 +1196,63 @@ export function updateCmsSettings(
 
   if (typeof patch.whatsappUrl === "string") {
     current.whatsappUrl = patch.whatsappUrl.trim();
+  }
+
+  if (patch.paymentConfig && typeof patch.paymentConfig === "object") {
+    const nextCfg = patch.paymentConfig;
+    const validProviders: PaymentGatewayProvider[] = [
+      "midtrans",
+      "xendit",
+      "tripay",
+      "manual_preview",
+    ];
+    const currentPay = current.paymentConfig ?? createDefaultPaymentConfig();
+
+    const sanitizedAccounts: PaymentAccount[] = Array.isArray(nextCfg.accounts)
+      ? nextCfg.accounts
+          .filter(
+            (acc): acc is PaymentAccount =>
+              Boolean(acc) &&
+              typeof acc.providerName === "string" &&
+              typeof acc.accountNumber === "string"
+          )
+          .map((acc, idx) => ({
+            id: acc.id?.trim() || `acc_${idx + 1}`,
+            type: acc.type === "ewallet" ? "ewallet" : "bank",
+            providerName: acc.providerName.trim(),
+            accountNumber: acc.accountNumber.trim(),
+            accountHolder: acc.accountHolder?.trim() || "Layung Coffee Roastery",
+            active: Boolean(acc.active),
+          }))
+      : currentPay.accounts;
+
+    current.paymentConfig = {
+      qrisApiEnabled:
+        typeof nextCfg.qrisApiEnabled === "boolean"
+          ? nextCfg.qrisApiEnabled
+          : currentPay.qrisApiEnabled,
+      qrisProvider: validProviders.includes(nextCfg.qrisProvider)
+        ? nextCfg.qrisProvider
+        : currentPay.qrisProvider,
+      qrisAdminFeePercent:
+        typeof nextCfg.qrisAdminFeePercent === "number" &&
+        Number.isFinite(nextCfg.qrisAdminFeePercent) &&
+        nextCfg.qrisAdminFeePercent >= 0 &&
+        nextCfg.qrisAdminFeePercent <= 10
+          ? Number(nextCfg.qrisAdminFeePercent.toFixed(2))
+          : currentPay.qrisAdminFeePercent,
+      manualTransferEnabled:
+        typeof nextCfg.manualTransferEnabled === "boolean"
+          ? nextCfg.manualTransferEnabled
+          : currentPay.manualTransferEnabled,
+      manualAdminFee:
+        typeof nextCfg.manualAdminFee === "number" &&
+        Number.isFinite(nextCfg.manualAdminFee) &&
+        nextCfg.manualAdminFee >= 0
+          ? Math.round(nextCfg.manualAdminFee)
+          : currentPay.manualAdminFee,
+      accounts: sanitizedAccounts,
+    };
   }
 
   current.updatedAt = new Date().toISOString();
