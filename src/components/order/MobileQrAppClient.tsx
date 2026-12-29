@@ -51,8 +51,13 @@ interface CartLine {
   modifiers?: OrderItemModifiers;
 }
 
-const STORAGE_KEY = "layung_customer_orders";
+const STORAGE_KEY_PREFIX = "layung_customer_orders_";
 const NAME_STORAGE_KEY = "layung_customer_name";
+const SPLASH_SEEN_KEY = "layung_splash_seen";
+
+function getOrderStorageKey(tableId: string): string {
+  return `${STORAGE_KEY_PREFIX}${tableId.toUpperCase()}`;
+}
 
 function buildCartKey(itemId: string, modifiers?: OrderItemModifiers): string {
   return JSON.stringify({
@@ -73,10 +78,10 @@ function summarizeModifiers(modifiers?: OrderItemModifiers): string {
   return parts.join(" · ");
 }
 
-function loadTrackedIds(): string[] {
+function loadTrackedIds(tableId: string): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(getOrderStorageKey(tableId));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed)
@@ -87,11 +92,11 @@ function loadTrackedIds(): string[] {
   }
 }
 
-function saveTrackedIds(ids: string[]): void {
+function saveTrackedIds(tableId: string, ids: string[]): void {
   if (typeof window === "undefined") return;
   try {
     const unique = Array.from(new Set(ids)).slice(0, 20);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(unique));
+    window.localStorage.setItem(getOrderStorageKey(tableId), JSON.stringify(unique));
   } catch {
     // Ignore storage errors
   }
@@ -139,18 +144,32 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [reorderNotice, setReorderNotice] = useState<string | null>(null);
   const [lastOrder, setLastOrder] = useState<Order | null>(null);
 
   const [trackedIds, setTrackedIds] = useState<string[]>([]);
   const [trackedOrders, setTrackedOrders] = useState<Order[]>([]);
+  const [ordersHydrated, setOrdersHydrated] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const submittingRef = useRef(false);
 
-  // Run opening animation sequence
+  // Run opening animation sequence (skipped if reduced motion or already seen this session, unless replayed via splashKey > 0)
   useEffect(() => {
     if (prefersReducedMotion) {
       setSplashStage("done");
       return;
+    }
+    if (splashKey === 0) {
+      try {
+        if (window.sessionStorage.getItem(SPLASH_SEEN_KEY) === "1") {
+          setSplashStage("done");
+          return;
+        }
+        window.sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
+      } catch {
+        // Ignore sessionStorage errors
+      }
     }
     setSplashStage("light");
     const toDarkTimer = window.setTimeout(() => setSplashStage("dark"), 620);
@@ -161,26 +180,45 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
     };
   }, [prefersReducedMotion, splashKey]);
 
-  // Restore saved customer name & tracked orders
+  // Restore saved customer name & table-scoped tracked orders
   useEffect(() => {
-    setTrackedIds(loadTrackedIds());
+    setTrackedIds(loadTrackedIds(tableId));
+    setTrackedOrders([]);
+    setOrdersHydrated(false);
+    setLastOrder(null);
+    setReorderNotice(null);
+    setCart([]);
     try {
       const savedName = window.localStorage.getItem(NAME_STORAGE_KEY);
       if (savedName) setCustomerName(savedName);
     } catch {
       // Ignore
     }
-  }, []);
+  }, [tableId]);
 
-  useEffect(() => {
+  const handleCustomerNameChange = (value: string) => {
+    setCustomerName(value);
     try {
-      if (customerName.trim()) {
-        window.localStorage.setItem(NAME_STORAGE_KEY, customerName.trim());
+      if (value.trim()) {
+        window.localStorage.setItem(NAME_STORAGE_KEY, value.trim());
+      } else {
+        window.localStorage.removeItem(NAME_STORAGE_KEY);
       }
     } catch {
       // Ignore
     }
-  }, [customerName]);
+  };
+
+  // Lock body scroll on mobile when any overlay/modal is open
+  useEffect(() => {
+    const hasOverlay = Boolean(customizingItem || cartDrawerOpen || qrSheetOpen);
+    if (!hasOverlay) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [customizingItem, cartDrawerOpen, qrSheetOpen]);
 
   const fetchInitialData = useCallback(async () => {
     setLoading(true);
@@ -210,30 +248,54 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
     void fetchInitialData();
   }, [fetchInitialData]);
 
-  const pollOrders = useCallback(async (ids: string[]) => {
-    if (ids.length === 0) {
-      setTrackedOrders([]);
-      return;
-    }
-    try {
-      const res = await fetch("/api/orders", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as { orders: Order[] };
-      const idSet = new Set(ids);
-      setTrackedOrders((data.orders ?? []).filter((o) => idSet.has(o.id)));
-    } catch {
-      // Silent retry next interval
-    }
-  }, []);
+  const pollOrders = useCallback(
+    async (ids: string[]) => {
+      if (ids.length === 0) {
+        setTrackedOrders([]);
+        setOrdersHydrated(true);
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/orders?tableId=${encodeURIComponent(tableId)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { orders: Order[] };
+        const idSet = new Set(ids);
+        const matched = (data.orders ?? []).filter(
+          (o) => idSet.has(o.id) && o.tableId === tableId
+        );
+        setTrackedOrders(matched);
+      } catch {
+        // Silent retry next interval
+      } finally {
+        setOrdersHydrated(true);
+      }
+    },
+    [tableId]
+  );
+
+  const activeOrderCount = useMemo(
+    () =>
+      trackedOrders.filter(
+        (o) => o.status !== "completed" && o.status !== "cancelled"
+      ).length,
+    [trackedOrders]
+  );
 
   useEffect(() => {
     void pollOrders(trackedIds);
+  }, [trackedIds, pollOrders]);
+
+  useEffect(() => {
     if (trackedIds.length === 0) return;
+    if (ordersHydrated && activeOrderCount === 0) return;
     const interval = window.setInterval(() => {
       void pollOrders(trackedIds);
     }, 4000);
     return () => window.clearInterval(interval);
-  }, [trackedIds, pollOrders]);
+  }, [trackedIds, ordersHydrated, activeOrderCount, pollOrders]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -318,7 +380,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
         if (idx >= 0) {
           return prev.map((line, i) =>
             i === idx
-              ? { ...line, quantity: line.quantity + payload.quantity }
+              ? { ...line, quantity: Math.min(20, line.quantity + payload.quantity) }
               : line
           );
         }
@@ -327,7 +389,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
           {
             key,
             item: payload.item,
-            quantity: payload.quantity,
+            quantity: Math.min(20, payload.quantity),
             modifiers: payload.modifiers,
           },
         ];
@@ -342,14 +404,23 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
       setCustomizingItem(item);
       return;
     }
+    const currentQty = itemQuantities.get(item.id) ?? 0;
+    if (currentQty >= 20) return;
     addToCart({ item, quantity: 1 });
+  };
+
+  const handleQuickDecrement = (item: MenuItem) => {
+    const key = buildCartKey(item.id);
+    updateCartQuantity(key, -1);
   };
 
   const updateCartQuantity = (key: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((line) =>
-          line.key === key ? { ...line, quantity: line.quantity + delta } : line
+          line.key === key
+            ? { ...line, quantity: Math.min(20, line.quantity + delta) }
+            : line
         )
         .filter((line) => line.quantity > 0)
     );
@@ -360,15 +431,36 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
   };
 
   const handleReorder = (order: Order) => {
+    let addedCount = 0;
+    const skippedNames: string[] = [];
+
     for (const ordItem of order.items) {
       const found = menuItems.find((m) => m.id === ordItem.menuItemId);
       if (found) {
         addToCart({
           item: found,
-          quantity: ordItem.quantity,
+          quantity: Math.min(20, ordItem.quantity),
           modifiers: ordItem.modifiers,
         });
+        addedCount += 1;
+      } else {
+        skippedNames.push(ordItem.name);
       }
+    }
+
+    if (addedCount === 0) {
+      setReorderNotice(
+        "Maaf, seluruh item pada pesanan ini sedang tidak tersedia."
+      );
+      return;
+    }
+
+    if (skippedNames.length > 0) {
+      setReorderNotice(
+        `Beberapa item tidak tersedia dan dilewati: ${skippedNames.join(", ")}.`
+      );
+    } else {
+      setReorderNotice(null);
     }
     setCartDrawerOpen(true);
   };
@@ -388,7 +480,8 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
   }, [cart]);
 
   const handleSubmitOrder = async () => {
-    if (cart.length === 0 || submitting) return;
+    if (cart.length === 0 || submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     setSubmitError(null);
 
@@ -416,13 +509,14 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
         data.order.id,
         ...trackedIds.filter((id) => id !== data.order!.id),
       ];
-      saveTrackedIds(nextIds);
+      saveTrackedIds(tableId, nextIds);
       setTrackedIds(nextIds);
       setTrackedOrders((prev) => [
         data.order!,
         ...prev.filter((o) => o.id !== data.order!.id),
       ]);
       setLastOrder(data.order);
+      setReorderNotice(null);
       setCart([]);
       setCartDrawerOpen(false);
       setActiveTab("orders");
@@ -431,17 +525,10 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
         err instanceof Error ? err.message : "Gagal mengirim pesanan."
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
-
-  const activeOrderCount = useMemo(
-    () =>
-      trackedOrders.filter(
-        (o) => o.status !== "completed" && o.status !== "cancelled"
-      ).length,
-    [trackedOrders]
-  );
 
   const openMenuCategory = (category: MenuCategory | "Semua") => {
     setSelectedCategory(category);
@@ -449,18 +536,19 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F5F2] text-[#161514] md:flex md:items-start md:justify-center md:gap-8 md:bg-[#EAE5DD] md:px-6 md:py-8">
-      {/* Mobile Web App Frame (Full-bleed on phones, 412px app shell on desktop) */}
-      <div className="relative mx-auto flex min-h-[100dvh] w-full flex-col bg-[#F7F5F2] md:min-h-[820px] md:h-[min(860px,calc(100dvh-4rem))] md:w-[412px] md:shrink-0 md:overflow-hidden md:rounded-[2.25rem] md:border md:border-[#161514]/15 md:shadow-[0_24px_70px_rgba(22,21,20,0.18)]">
-        {/* Opening Splash Animation Overlay */}
+    <div className="min-h-[100dvh] bg-[#F7F5F2] text-[#161514] md:flex md:items-start md:justify-center md:bg-[#EAE5DD] md:px-6 md:py-6 lg:gap-8">
+      {/* Mobile Web App Frame (Full-bleed on phones, centered 412px app shell on tablet/desktop) */}
+      <div className="relative mx-auto flex min-h-[100dvh] w-full flex-col bg-[#F7F5F2] md:mx-0 md:h-[min(840px,calc(100dvh-3rem))] md:min-h-0 md:w-[412px] md:shrink-0 md:overflow-hidden md:rounded-[2.25rem] md:border md:border-[#161514]/15 md:shadow-[0_24px_70px_rgba(22,21,20,0.18)]">
+        {/* Opening Splash Animation Overlay (Tap anywhere to skip) */}
         <AnimatePresence>
           {splashStage !== "done" && (
             <motion.div
               key={`splash-${splashKey}`}
               initial={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.35, ease: "easeOut" } }}
-              className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden md:absolute"
-              aria-label="Memuat Layung Coffee Mobile App"
+              exit={{ opacity: 0, transition: { duration: 0.3, ease: "easeOut" } }}
+              onClick={() => setSplashStage("done")}
+              className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden md:absolute"
+              aria-label="Memuat Layung Coffee Mobile App. Ketuk untuk lewati."
             >
               {/* Light Base Canvas (Stage 1) */}
               <div className="absolute inset-0 bg-[#F7F5F2]" />
@@ -684,7 +772,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                         type="text"
                         maxLength={40}
                         value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
+                        onChange={(e) => handleCustomerNameChange(e.target.value)}
                         placeholder="Isi nama Anda (opsional, untuk panggilan barista)"
                         className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-4 py-2.5 text-sm text-[#161514] placeholder:text-[#5C5650] focus:border-[#B84718] focus:bg-white focus:outline-none"
                       />
@@ -711,20 +799,20 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                           key={entry.category}
                           type="button"
                           onClick={() => openMenuCategory(entry.category)}
-                          className="group flex min-h-[88px] items-center gap-3 rounded-2xl border border-[#E6E1DA] bg-white p-3.5 text-left transition hover:border-[#B84718]/50 active:scale-[0.98]"
+                          className="group flex min-h-[88px] flex-col items-start gap-2.5 rounded-2xl border border-[#E6E1DA] bg-white p-3 text-left transition hover:border-[#B84718]/50 active:scale-[0.98] min-[370px]:flex-row min-[370px]:items-center"
                         >
                           <img
                             src={entry.image}
                             alt={entry.category}
-                            width={56}
-                            height={56}
-                            className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                            width={48}
+                            height={48}
+                            className="h-12 w-12 shrink-0 rounded-xl object-cover"
                           />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[#161514]">
+                            <p className="line-clamp-2 text-xs font-bold leading-snug text-[#161514] min-[370px]:text-sm">
                               {entry.category}
                             </p>
-                            <p className="mt-1 font-mono text-[11px] text-[#5C5650]">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#5C5650]">
                               {entry.count} menu
                             </p>
                           </div>
@@ -788,19 +876,43 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                                 <span className="font-mono text-sm font-bold text-[#161514]">
                                   {formatIDR(item.price)}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleQuickAdd(item)}
-                                  aria-label={`Tambah ${item.name} ke keranjang`}
-                                  className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
-                                >
-                                  <Plus className="h-5 w-5" aria-hidden="true" />
-                                  {qty > 0 && (
-                                    <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#161514] px-1 font-mono text-[10px] font-bold text-white">
+                                {!item.customizable && qty > 0 ? (
+                                  <div className="flex items-center gap-1 rounded-full border border-[#E6E1DA] bg-[#F7F5F2] p-0.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleQuickDecrement(item)}
+                                      aria-label={`Kurangi ${item.name}`}
+                                      className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#161514] transition hover:bg-[#E6E1DA]/60 active:scale-95"
+                                    >
+                                      <Minus className="h-4 w-4" aria-hidden="true" />
+                                    </button>
+                                    <span className="min-w-6 text-center font-mono text-xs font-bold text-[#161514]">
                                       {qty}
                                     </span>
-                                  )}
-                                </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleQuickAdd(item)}
+                                      aria-label={`Tambah ${item.name}`}
+                                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
+                                    >
+                                      <Plus className="h-4 w-4" aria-hidden="true" />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickAdd(item)}
+                                    aria-label={`Tambah ${item.name} ke keranjang`}
+                                    className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
+                                  >
+                                    <Plus className="h-5 w-5" aria-hidden="true" />
+                                    {qty > 0 && (
+                                      <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#161514] px-1 font-mono text-[10px] font-bold text-white">
+                                        {qty}
+                                      </span>
+                                    )}
+                                  </button>
+                                )}
                               </div>
                             </div>
                           </article>
@@ -834,7 +946,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
               {activeTab === "menu" && (
                 <div>
                   {/* Sticky Category Pills + Search Button */}
-                  <div className="sticky top-[61px] z-10 border-b border-[#E6E1DA] bg-[#F7F5F2]/95 px-4 py-2.5 backdrop-blur-md">
+                  <div className="sticky top-[69px] z-10 border-b border-[#E6E1DA] bg-[#F7F5F2]/95 px-4 py-2.5 backdrop-blur-md">
                     <div className="flex items-center gap-2">
                       <div
                         className="flex flex-1 items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]"
@@ -989,19 +1101,43 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                                         )}
                                       </div>
 
-                                      <button
-                                        type="button"
-                                        onClick={() => handleQuickAdd(item)}
-                                        aria-label={`Tambah ${item.name} ke keranjang`}
-                                        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
-                                      >
-                                        <Plus className="h-5 w-5" aria-hidden="true" />
-                                        {qty > 0 && (
-                                          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#161514] px-1 font-mono text-[10px] font-bold text-white">
+                                      {!item.customizable && qty > 0 ? (
+                                        <div className="flex items-center gap-1 rounded-full border border-[#E6E1DA] bg-[#F7F5F2] p-0.5">
+                                          <button
+                                            type="button"
+                                            onClick={() => handleQuickDecrement(item)}
+                                            aria-label={`Kurangi ${item.name}`}
+                                            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#161514] transition hover:bg-[#E6E1DA]/60 active:scale-95"
+                                          >
+                                            <Minus className="h-4 w-4" aria-hidden="true" />
+                                          </button>
+                                          <span className="min-w-6 text-center font-mono text-xs font-bold text-[#161514]">
                                             {qty}
                                           </span>
-                                        )}
-                                      </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleQuickAdd(item)}
+                                            aria-label={`Tambah ${item.name}`}
+                                            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
+                                          >
+                                            <Plus className="h-4 w-4" aria-hidden="true" />
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleQuickAdd(item)}
+                                          aria-label={`Tambah ${item.name} ke keranjang`}
+                                          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#C84E1B] text-white transition hover:bg-[#AD4114] active:scale-95"
+                                        >
+                                          <Plus className="h-5 w-5" aria-hidden="true" />
+                                          {qty > 0 && (
+                                            <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#161514] px-1 font-mono text-[10px] font-bold text-white">
+                                              {qty}
+                                            </span>
+                                          )}
+                                        </button>
+                                      )}
                                     </div>
                                   </div>
                                 </article>
@@ -1056,6 +1192,24 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                         onClick={() => setLastOrder(null)}
                         aria-label="Tutup banner konfirmasi"
                         className="rounded-lg p-1 text-emerald-700"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  {reorderNotice && (
+                    <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-amber-950">
+                      <AlertCircle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                        aria-hidden="true"
+                      />
+                      <p className="flex-1 text-xs">{reorderNotice}</p>
+                      <button
+                        type="button"
+                        onClick={() => setReorderNotice(null)}
+                        aria-label="Tutup pemberitahuan"
+                        className="rounded-lg p-1 text-amber-800"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1148,38 +1302,66 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                               </div>
                             )}
 
-                            <ul className="mt-3.5 space-y-1 border-t border-[#E6E1DA] pt-3 text-xs">
-                              {order.items.map((ordItem, idx) => (
-                                <li
-                                  key={`${order.id}-${idx}`}
-                                  className="flex items-center justify-between gap-2"
-                                >
-                                  <span className="truncate text-[#161514]">
-                                    <strong className="font-mono">
-                                      {ordItem.quantity}x
-                                    </strong>{" "}
-                                    {ordItem.name}
-                                  </span>
-                                  <span className="shrink-0 font-mono text-[#6B655F]">
-                                    {formatIDR(ordItem.lineTotal)}
-                                  </span>
-                                </li>
-                              ))}
+                            <ul className="mt-3.5 space-y-2 border-t border-[#E6E1DA] pt-3 text-xs">
+                              {order.items.map((ordItem, idx) => {
+                                const modText = summarizeModifiers(ordItem.modifiers);
+                                return (
+                                  <li
+                                    key={`${order.id}-${idx}`}
+                                    className="flex items-start justify-between gap-2"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="text-[#161514]">
+                                        <strong className="font-mono">
+                                          {ordItem.quantity}x
+                                        </strong>{" "}
+                                        {ordItem.name}
+                                      </p>
+                                      {modText && (
+                                        <p className="mt-0.5 text-[11px] text-[#5C5650]">
+                                          {modText}
+                                        </p>
+                                      )}
+                                      {ordItem.modifiers?.notes && (
+                                        <p className="mt-0.5 text-[11px] italic text-[#B84718]">
+                                          Catatan: {ordItem.modifiers.notes}
+                                        </p>
+                                      )}
+                                    </div>
+                                    <span className="shrink-0 font-mono text-[#5C5650]">
+                                      {formatIDR(ordItem.lineTotal)}
+                                    </span>
+                                  </li>
+                                );
+                              })}
                             </ul>
 
-                            <div className="mt-3 flex items-center justify-between border-t border-[#E6E1DA] pt-3">
+                            <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E6E1DA] pt-3">
                               <div>
-                                <p className="text-[11px] text-[#6B655F]">
-                                  Total (+PB1 10%)
-                                </p>
-                                <p className="font-mono text-sm font-bold text-[#161514]">
+                                <div className="flex items-center gap-2">
+                                  <p className="text-[11px] text-[#5C5650]">
+                                    Total (+PB1 10%)
+                                  </p>
+                                  <span
+                                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                                      order.paymentStatus === "paid"
+                                        ? "bg-emerald-50 text-emerald-700"
+                                        : "bg-[#F7F5F2] text-[#5C5650]"
+                                    }`}
+                                  >
+                                    {order.paymentStatus === "paid"
+                                      ? "Lunas"
+                                      : "Bayar di Kasir"}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 font-mono text-sm font-bold text-[#161514]">
                                   {formatIDR(order.total)}
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleReorder(order)}
-                                className="min-h-[40px] rounded-full border border-[#161514] px-4 py-1.5 text-xs font-semibold text-[#161514] transition hover:bg-[#161514] hover:text-white"
+                                className="min-h-[44px] rounded-full border border-[#161514] px-4 py-1.5 text-xs font-semibold text-[#161514] transition hover:bg-[#161514] hover:text-white"
                               >
                                 Beli Lagi
                               </button>
@@ -1254,13 +1436,15 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                       : "text-[#5C5650] hover:text-[#161514]"
                   }`}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="relative inline-flex">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    {tab.id === "orders" && activeOrderCount > 0 && (
+                      <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C84E1B] px-1 font-mono text-[9px] font-bold text-white">
+                        {activeOrderCount}
+                      </span>
+                    )}
+                  </span>
                   <span>{tab.label}</span>
-                  {tab.id === "orders" && activeOrderCount > 0 && (
-                    <span className="absolute top-1.5 right-6 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D95B26] px-1 font-mono text-[9px] font-bold text-white">
-                      {activeOrderCount}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -1298,13 +1482,13 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                     type="button"
                     onClick={() => setCartDrawerOpen(false)}
                     aria-label="Tutup keranjang"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514]"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514]"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+                <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
                   <div>
                     <label
                       htmlFor="drawer-customer-name"
@@ -1317,7 +1501,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                       type="text"
                       maxLength={40}
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
+                      onChange={(e) => handleCustomerNameChange(e.target.value)}
                       placeholder="Contoh: Raka"
                       className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#D95B26] focus:bg-white focus:outline-none"
                     />
@@ -1363,7 +1547,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                                 type="button"
                                 onClick={() => removeCartLine(line.key)}
                                 aria-label={`Hapus ${line.item.name}`}
-                                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B655F] hover:bg-red-50 hover:text-red-600"
+                                className="flex h-11 w-11 items-center justify-center rounded-lg text-[#5C5650] hover:bg-red-50 hover:text-red-600"
                               >
                                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -1375,7 +1559,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                                   type="button"
                                   onClick={() => updateCartQuantity(line.key, -1)}
                                   aria-label={`Kurangi ${line.item.name}`}
-                                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#161514] hover:bg-[#F7F5F2]"
+                                  className="flex h-11 w-11 items-center justify-center rounded-lg text-[#161514] hover:bg-[#F7F5F2]"
                                 >
                                   <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -1386,7 +1570,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                                   type="button"
                                   onClick={() => updateCartQuantity(line.key, 1)}
                                   aria-label={`Tambah ${line.item.name}`}
-                                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#161514] hover:bg-[#F7F5F2]"
+                                  className="flex h-11 w-11 items-center justify-center rounded-lg text-[#161514] hover:bg-[#F7F5F2]"
                                 >
                                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -1469,14 +1653,14 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                 exit={{ y: "100%" }}
                 transition={{ duration: 0.22 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full rounded-t-3xl bg-[#F7F5F2] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl"
+                className="max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-[#F7F5F2] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <h2 className="font-display text-xl font-bold tracking-tight uppercase">
                       QR Meja {tableId}
                     </h2>
-                    <p className="text-xs text-[#6B655F]">
+                    <p className="text-xs text-[#5C5650]">
                       Scan pakai kamera HP untuk langsung pesan dari meja ini
                     </p>
                   </div>
@@ -1484,7 +1668,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                     type="button"
                     onClick={() => setQrSheetOpen(false)}
                     aria-label="Tutup modal QR"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#161514]"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#161514]"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -1493,15 +1677,24 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                   tableId={tableId}
                   zone={activeTable?.zone}
                   size={200}
+                  showOpenLink={false}
                 />
               </motion.div>
             </div>
           )}
         </AnimatePresence>
+
+        {/* Item Customization Modal (contained inside the mobile app frame) */}
+        <ItemCustomizeModal
+          item={customizingItem}
+          onClose={() => setCustomizingItem(null)}
+          onConfirm={addToCart}
+          contained
+        />
       </div>
 
-      {/* Desktop Companion Panel: Real Scannable QR + Table Switcher + Replay Intro */}
-      <aside className="hidden w-[340px] shrink-0 space-y-4 md:block">
+      {/* Desktop Companion Panel (lg+ only so 768px-1023px tablets never overflow) */}
+      <aside className="hidden w-[340px] shrink-0 space-y-4 lg:block">
         <div className="rounded-3xl border border-[#E6E1DA] bg-white p-6 shadow-xs">
           <div className="flex items-center justify-between">
             <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#B84718] uppercase">
@@ -1510,7 +1703,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
             <button
               type="button"
               onClick={() => setSplashKey((prev) => prev + 1)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#161514]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-1.5 text-xs font-semibold text-[#161514] transition hover:border-[#161514]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Putar Intro</span>
@@ -1520,7 +1713,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
           <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#161514] uppercase">
             Scan QR Meja {tableId}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#6B655F]">
+          <p className="mt-1 text-xs leading-relaxed text-[#5C5650]">
             Arahkan kamera HP Anda ke QR code di bawah untuk langsung membuka
             tampilan mobile pemesanan Meja {tableId}.
           </p>
@@ -1530,12 +1723,13 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
               tableId={tableId}
               zone={activeTable?.zone}
               size={210}
+              showOpenLink={false}
             />
           </div>
         </div>
 
         <div className="rounded-3xl border border-[#E6E1DA] bg-white p-5 shadow-xs">
-          <p className="font-mono text-[11px] font-bold tracking-wider text-[#6B655F] uppercase">
+          <p className="font-mono text-[11px] font-bold tracking-wider text-[#5C5650] uppercase">
             Ganti Preview Meja (T01 - T12)
           </p>
           <div className="mt-3 grid grid-cols-4 gap-2">
@@ -1548,7 +1742,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                   href={`/table/${code}`}
                   className={`flex min-h-[40px] items-center justify-center rounded-xl border font-mono text-xs font-bold transition ${
                     isCurrent
-                      ? "border-[#D95B26] bg-[#D95B26] text-white"
+                      ? "border-[#C84E1B] bg-[#C84E1B] text-white"
                       : "border-[#E6E1DA] bg-[#F7F5F2] text-[#161514] hover:border-[#161514]"
                   }`}
                 >
@@ -1561,7 +1755,7 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
           <div className="mt-4 border-t border-[#E6E1DA] pt-3.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B655F] hover:text-[#161514]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C5650] hover:text-[#161514]"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Kembali ke Website Layung Coffee</span>
@@ -1569,13 +1763,6 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
           </div>
         </div>
       </aside>
-
-      {/* Item Customization Modal */}
-      <ItemCustomizeModal
-        item={customizingItem}
-        onClose={() => setCustomizingItem(null)}
-        onConfirm={addToCart}
-      />
     </div>
   );
 }

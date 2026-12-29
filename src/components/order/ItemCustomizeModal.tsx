@@ -14,6 +14,7 @@ interface ItemCustomizeModalProps {
     modifiers?: OrderItemModifiers;
   }) => void;
   submitLabel?: string;
+  contained?: boolean;
 }
 
 const TEMP_OPTIONS: DrinkTemp[] = ["Iced", "Hot"];
@@ -24,6 +25,7 @@ export default function ItemCustomizeModal({
   onClose,
   onConfirm,
   submitLabel = "Tambah ke Pesanan",
+  contained = false,
 }: ItemCustomizeModalProps) {
   const [temp, setTemp] = useState<DrinkTemp>("Iced");
   const [sugar, setSugar] = useState<SugarLevel>("Normal");
@@ -77,14 +79,22 @@ export default function ItemCustomizeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#161514]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className={
+        contained
+          ? "fixed inset-0 z-50 flex items-end justify-center bg-[#161514]/65 p-0 backdrop-blur-xs md:absolute"
+          : "fixed inset-0 z-50 flex items-end justify-center bg-[#161514]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      }
       role="dialog"
       aria-modal="true"
       aria-labelledby="customize-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[#E6E1DA] bg-[#FFFFFF] shadow-2xl sm:rounded-3xl"
+        className={
+          contained
+            ? "max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#E6E1DA] bg-[#FFFFFF] shadow-2xl md:max-h-[88%]"
+            : "max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#E6E1DA] bg-[#FFFFFF] shadow-2xl sm:rounded-3xl"
+        }
         onClick={(event) => event.stopPropagation()}
       >
         <div className="relative h-44 w-full overflow-hidden bg-[#161514]">
@@ -98,9 +108,9 @@ export default function ItemCustomizeModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal kustomisasi"
-            className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#161514]/75 text-white transition hover:bg-[#161514]"
+            className="absolute top-3.5 right-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#161514]/80 text-white transition hover:bg-[#161514]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
           <div className="absolute right-4 bottom-3.5 left-4 flex items-end justify-between gap-3">
             <div>
@@ -223,7 +233,7 @@ export default function ItemCustomizeModal({
                 type="button"
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
                 aria-label="Kurangi jumlah"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#161514] shadow-2xs transition hover:bg-[#E6E1DA]/50"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#161514] shadow-2xs transition hover:bg-[#E6E1DA]/50"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -234,7 +244,7 @@ export default function ItemCustomizeModal({
                 type="button"
                 onClick={() => setQuantity((prev) => Math.min(20, prev + 1))}
                 aria-label="Tambah jumlah"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#161514] shadow-2xs transition hover:bg-[#E6E1DA]/50"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#161514] shadow-2xs transition hover:bg-[#E6E1DA]/50"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -242,7 +252,7 @@ export default function ItemCustomizeModal({
 
             <button
               type="submit"
-              className="flex flex-1 items-center justify-between gap-3 rounded-xl bg-[#D95B26] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#BF4C1C]"
+              className="flex min-h-[48px] flex-1 items-center justify-between gap-3 rounded-xl bg-[#C84E1B] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#AD4114]"
             >
               <span>{submitLabel}</span>
               <span className="font-mono text-sm font-bold">

@@ -11,6 +11,7 @@ interface TableQrCodeProps {
   size?: number;
   showActions?: boolean;
   showUrl?: boolean;
+  showOpenLink?: boolean;
   compact?: boolean;
 }
 
@@ -20,6 +21,7 @@ export default function TableQrCode({
   size = 220,
   showActions = true,
   showUrl = true,
+  showOpenLink = true,
   compact = false,
 }: TableQrCodeProps) {
   const [dataUrl, setDataUrl] = useState<string>("");
@@ -193,13 +195,15 @@ export default function TableQrCode({
             )}
           </button>
 
-          <Link
-            href={`/table/${tableId}`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-white px-4 py-2 text-xs font-semibold text-[#161514] transition hover:border-[#161514]/40"
-          >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Buka</span>
-          </Link>
+          {showOpenLink && (
+            <Link
+              href={`/table/${tableId}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E6E1DA] bg-white px-4 py-2 text-xs font-semibold text-[#161514] transition hover:border-[#161514]/40"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Buka</span>
+            </Link>
+          )}
         </div>
       )}
     </div>
