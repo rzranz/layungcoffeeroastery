@@ -162,10 +162,10 @@ function getStepIndex(status: OrderStatus): number {
 export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  // Opening splash choreography: "light" -> "dark" -> "done"
-  const [splashStage, setSplashStage] = useState<"light" | "dark" | "done">(
-    prefersReducedMotion ? "done" : "light"
-  );
+  // Opening splash choreography: "light" (logo #1) -> "transition" (dark backdrop sweep, logo hides) -> "dark" (delayed logo #2 reveal) -> "done"
+  const [splashStage, setSplashStage] = useState<
+    "light" | "transition" | "dark" | "done"
+  >(prefersReducedMotion ? "done" : "light");
   const [splashKey, setSplashKey] = useState(0);
 
   const [activeTab, setActiveTab] = useState<AppTab>("home");
@@ -223,10 +223,18 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
       }
     }
     setSplashStage("light");
-    const toDarkTimer = window.setTimeout(() => setSplashStage("dark"), 620);
-    const toDoneTimer = window.setTimeout(() => setSplashStage("done"), 1950);
+    const toTransitionTimer = window.setTimeout(
+      () => setSplashStage("transition"),
+      680
+    );
+    const toDarkRevealTimer = window.setTimeout(
+      () => setSplashStage("dark"),
+      1250
+    );
+    const toDoneTimer = window.setTimeout(() => setSplashStage("done"), 2450);
     return () => {
-      window.clearTimeout(toDarkTimer);
+      window.clearTimeout(toTransitionTimer);
+      window.clearTimeout(toDarkRevealTimer);
       window.clearTimeout(toDoneTimer);
     };
   }, [prefersReducedMotion, splashKey]);
@@ -721,20 +729,20 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
               {/* Light Base Canvas (Stage 1) */}
               <div className="absolute inset-0 bg-[#F5F2EB]" />
 
-              {/* Dark Espresso Radial Curtain (Stage 2) */}
+              {/* Dark Forest Pine Curtain (sweeps in during "transition", stays through "dark") */}
               <motion.div
                 initial={{ clipPath: "circle(0% at 50% 50%)" }}
                 animate={{
                   clipPath:
-                    splashStage === "dark"
+                    splashStage === "transition" || splashStage === "dark"
                       ? "circle(150% at 50% 50%)"
                       : "circle(0% at 50% 50%)",
                 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute inset-0 bg-[#1E2822]"
               >
                 <div
-                  className="absolute inset-0 opacity-40"
+                  className="absolute inset-0 opacity-45"
                   style={{
                     background:
                       "radial-gradient(circle at 50% 42%, rgba(227,168,87,0.34), transparent 64%)",
@@ -742,59 +750,73 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                 />
               </motion.div>
 
-              {/* Center Brand Emblem */}
-              <motion.div
-                initial={{ scale: 0.86, opacity: 0 }}
-                animate={{
-                  scale: splashStage === "dark" ? 1.04 : 1,
-                  opacity: 1,
-                }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 flex flex-col items-center px-6 text-center"
-              >
-                <div
-                  className={`flex h-24 w-24 items-center justify-center overflow-hidden rounded-[1.75rem] border-2 shadow-lg transition-colors duration-500 ${
-                    splashStage === "dark"
-                      ? "border-[#A86420]/60 bg-[#1E2822]"
-                      : "border-[#1E2822]/15 bg-white"
-                  }`}
-                >
-                  <img
-                    src="/images/layung-logo.jpg"
-                    alt="Logo Layung Coffee Roastery"
-                    width={96}
-                    height={96}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+              {/* Stage 1 Emblem (Light Screen — fades out as dark curtain sweeps in) */}
+              <AnimatePresence>
+                {splashStage === "light" && (
+                  <motion.div
+                    key="splash-logo-light"
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.94, opacity: 0, transition: { duration: 0.25 } }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10 flex flex-col items-center px-6 text-center"
+                  >
+                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-[1.75rem] border border-[#1E2822]/15 bg-white shadow-md">
+                      <img
+                        src="/images/layung-logo.jpg"
+                        alt="Logo Layung Coffee Roastery"
+                        width={96}
+                        height={96}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <p className="mt-5 font-display text-3xl font-extrabold tracking-[0.14em] text-[#1E2822] uppercase">
+                      LAYUNG
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] tracking-[0.22em] text-[#556058] uppercase">
+                      COFFEE ROASTERY
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                <p
-                  className={`mt-5 font-display text-3xl font-extrabold tracking-[0.14em] uppercase transition-colors duration-500 ${
-                    splashStage === "dark" ? "text-white" : "text-[#1E2822]"
-                  }`}
-                >
-                  LAYUNG
-                </p>
-                <p
-                  className={`mt-1 font-mono text-[11px] tracking-[0.22em] uppercase transition-colors duration-500 ${
-                    splashStage === "dark" ? "text-white/65" : "text-[#556058]"
-                  }`}
-                >
-                  COFFEE ROASTERY
-                </p>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{
-                    opacity: splashStage === "dark" ? 1 : 0,
-                    y: splashStage === "dark" ? 0 : 8,
-                  }}
-                  transition={{ duration: 0.35, delay: 0.15 }}
-                  className="mt-6 border-t border-white/15 pt-4 font-mono text-xs font-semibold tracking-[0.24em] text-white/85 uppercase"
-                >
-                  MEJA {tableId}
-                </motion.p>
-              </motion.div>
+              {/* Stage 2 Emblem (Delayed 2nd Reveal on Dark Forest Pine Screen) */}
+              <AnimatePresence>
+                {splashStage === "dark" && (
+                  <motion.div
+                    key="splash-logo-dark"
+                    initial={{ scale: 0.88, opacity: 0, y: 10 }}
+                    animate={{ scale: 1, opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                    transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10 flex flex-col items-center px-6 text-center"
+                  >
+                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-[1.75rem] border-2 border-[#E3A857]/60 bg-[#1E2822] shadow-xl">
+                      <img
+                        src="/images/layung-logo.jpg"
+                        alt="Logo Layung Coffee Roastery"
+                        width={96}
+                        height={96}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <p className="mt-5 font-display text-3xl font-extrabold tracking-[0.14em] text-white uppercase">
+                      LAYUNG
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] tracking-[0.22em] text-white/70 uppercase">
+                      COFFEE ROASTERY
+                    </p>
+                    <motion.p
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: 0.18 }}
+                      className="mt-6 border-t border-white/15 pt-4 font-mono text-xs font-semibold tracking-[0.24em] text-[#E3A857] uppercase"
+                    >
+                      MEJA {tableId}
+                    </motion.p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
