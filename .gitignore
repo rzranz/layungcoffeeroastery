@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# runtime local store
+/data/store.json
+
+# internal AI audit notes & reference screen recordings
+/anti-slop/
+/src/assets/*.mp4
+
