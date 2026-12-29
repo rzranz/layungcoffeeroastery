@@ -19,7 +19,7 @@ export function EventsSection() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A86420]">
               AGENDA KOMUNITAS
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-6xl">
+            <h2 className="mt-3 font-display text-3xl leading-[1.05] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-4xl lg:text-5xl">
               EVENT &amp; KESERUAN DI LAYUNG.
             </h2>
           </div>

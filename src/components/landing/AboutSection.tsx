@@ -14,7 +14,7 @@ export function AboutSection() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A86420]">
               TENTANG LAYUNG COFFEE · EST. 2022 · ARCAMANIK, BANDUNG
             </p>
-            <h2 className="mt-4 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-6xl lg:text-7xl">
+            <h2 className="mt-4 font-display text-3xl leading-[1.05] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-4xl lg:text-5xl">
               TEMPAT NGOPI ENAK, NONGKRONG &amp; KERJA NYAMAN.
             </h2>
           </div>

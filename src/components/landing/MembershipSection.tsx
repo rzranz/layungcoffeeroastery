@@ -26,7 +26,7 @@ export function MembershipSection() {
                 <Gift className="h-3.5 w-3.5" aria-hidden="true" />
                 LAYUNG SUNSET MEMBER
               </p>
-              <h2 className="mt-4 font-display text-5xl leading-[0.94] font-extrabold uppercase tracking-tight text-white sm:text-6xl">
+              <h2 className="mt-4 font-display text-3xl leading-[1.05] font-extrabold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
                 KUMPULKAN STEMPEL, DAPATKAN GIFT SPESIAL.
               </h2>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">

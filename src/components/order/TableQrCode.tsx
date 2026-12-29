@@ -135,9 +135,9 @@ export default function TableQrCode({
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex w-full min-w-0 flex-col items-center">
       <div
-        className={`flex items-center justify-center rounded-2xl border border-[#DFD9CC] bg-white ${
+        className={`flex max-w-full items-center justify-center rounded-2xl border border-[#DFD9CC] bg-white ${
           compact ? "p-2" : "p-3.5 shadow-xs"
         }`}
       >
@@ -147,12 +147,12 @@ export default function TableQrCode({
             alt={`QR Code pemesanan Meja ${tableId}`}
             width={size}
             height={size}
-            className="block rounded-lg"
+            className="block h-auto max-w-full rounded-lg"
             style={{ width: size, height: size }}
           />
         ) : (
           <div
-            className="animate-pulse rounded-lg bg-[#DFD9CC]/60"
+            className="max-w-full animate-pulse rounded-lg bg-[#DFD9CC]/60"
             style={{ width: size, height: size }}
             aria-label="Membuat QR code"
           />
@@ -160,7 +160,10 @@ export default function TableQrCode({
       </div>
 
       {showUrl && (
-        <p className="mt-2.5 max-w-full truncate font-mono text-[11px] text-[#556058]">
+        <p
+          title={targetUrl}
+          className="mt-2.5 w-full max-w-full truncate px-1 text-center font-mono text-[11px] text-[#556058]"
+        >
           {targetUrl}
         </p>
       )}

@@ -25,7 +25,7 @@ export function HeroSection() {
             JL. GOLF RAYA NO. A3, ARCAMANIK · BUKA 07.00 - 22.00 WIB
           </p>
 
-          <h1 className="font-display text-[clamp(4.25rem,13vw,10.5rem)] leading-[0.88] font-extrabold uppercase tracking-tight text-white">
+          <h1 className="font-display text-[clamp(3rem,10vw,7.5rem)] leading-[0.94] font-extrabold uppercase tracking-tight text-white">
             LAYUNG
             <br />
             COFFEE

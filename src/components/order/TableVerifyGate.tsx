@@ -236,7 +236,7 @@ export default function TableVerifyGate() {
         {!selectedTable ? (
           <div className="space-y-8">
             <div className="max-w-2xl">
-              <h2 className="font-display text-4xl leading-[0.98] font-extrabold uppercase tracking-tight sm:text-5xl">
+              <h2 className="font-display text-3xl leading-[1.04] font-extrabold uppercase tracking-tight sm:text-4xl">
                 Pilih Nomor Meja Anda
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#556058] sm:text-base">
@@ -314,7 +314,7 @@ export default function TableVerifyGate() {
             </button>
 
             <div className="grid grid-cols-1 gap-6 rounded-3xl border border-[#DFD9CC] bg-white p-6 shadow-xs md:grid-cols-12 sm:p-8">
-              <div className="space-y-4 md:col-span-7">
+              <div className="min-w-0 space-y-4 md:col-span-7">
                 <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-[#8F5318] uppercase">
                   <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -392,7 +392,7 @@ export default function TableVerifyGate() {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
+                  <div className="flex flex-col flex-wrap gap-2.5 pt-2 sm:flex-row">
                     <button
                       type="button"
                       onClick={() => void startScanner()}
@@ -413,7 +413,7 @@ export default function TableVerifyGate() {
                 )}
               </div>
 
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-5 md:col-span-5">
+              <div className="flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-5 md:col-span-5">
                 <p className="mb-3 text-center font-mono text-[11px] font-bold tracking-wider text-[#556058] uppercase">
                   QR Meja {selectedTable.tableNumber}
                 </p>

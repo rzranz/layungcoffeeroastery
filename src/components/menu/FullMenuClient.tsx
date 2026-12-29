@@ -183,7 +183,7 @@ export function FullMenuClient() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A86420]">
               LAYUNG COFFEE ROASTERY · ARCAMANIK
             </p>
-            <h1 className="mt-3 font-display text-5xl leading-[0.92] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-3 font-display text-3xl leading-[1.04] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-4xl lg:text-5xl">
               DAFTAR MENU LENGKAP.
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#556058] sm:text-base">

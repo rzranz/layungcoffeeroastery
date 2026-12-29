@@ -372,7 +372,7 @@ export function EventBookingClient() {
             <MapPin className="h-3.5 w-3.5 text-[#A86420]" aria-hidden="true" />
             JL. GOLF RAYA NO. A3, ARCAMANIK · VENUE &amp; ROASTERY
           </span>
-          <h1 className="mt-5 max-w-4xl font-display text-5xl leading-[0.92] font-extrabold uppercase tracking-tight text-white sm:text-6xl lg:text-7xl">
+          <h1 className="mt-5 max-w-4xl font-display text-3xl leading-[1.04] font-extrabold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
             RUANG ACARA UNTUK ORGANISASI, KOMUNITAS, CORPORATE, &amp; PRIVATE EVENT.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
@@ -407,7 +407,7 @@ export function EventBookingClient() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A86420]">
                 PILIHAN RUANG &amp; KAPASITAS
               </p>
-              <h2 className="mt-2 font-display text-4xl leading-none font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-5xl">
+              <h2 className="mt-2 font-display text-2xl leading-[1.08] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-3xl lg:text-4xl">
                 EMPAT ZONA FLEKSIBEL DI LAYUNG.
               </h2>
             </div>
@@ -485,7 +485,7 @@ export function EventBookingClient() {
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 FORMULIR RESERVASI
               </span>
-              <h2 className="mt-3 font-display text-4xl leading-[0.95] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-5xl">
+              <h2 className="mt-3 font-display text-2xl leading-[1.08] font-extrabold uppercase tracking-tight text-[#1E2822] sm:text-3xl lg:text-4xl">
                 AJUKAN ACARA ATAU RESERVASI RUANG.
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#556058]">

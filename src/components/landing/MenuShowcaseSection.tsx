@@ -27,7 +27,7 @@ export function MenuShowcaseSection() {
                 <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                 {SIGNATURE_SPOTLIGHT.kicker}
               </span>
-              <h2 className="mt-4 font-display text-5xl leading-[0.92] font-extrabold uppercase tracking-tight text-white sm:text-6xl lg:text-7xl">
+              <h2 className="mt-4 font-display text-3xl leading-[1.05] font-extrabold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
                 {SIGNATURE_SPOTLIGHT.title}
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75">

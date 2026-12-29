@@ -28,13 +28,13 @@ export function AmbienceSection() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E3A857]">
               SUASANA &amp; RUANG LAYUNG
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-white sm:text-6xl">
+            <h2 className="mt-3 font-display text-3xl leading-[1.05] font-extrabold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
               PILIH SUDUT FAVORITMU.
             </h2>
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="font-display text-5xl leading-none font-extrabold text-white sm:text-6xl">
+            <span className="font-display text-3xl leading-none font-extrabold text-white sm:text-4xl">
               {current.number}
               <span className="text-2xl font-semibold text-white/35">
                 /0{AMBIENCE_SPACES.length}

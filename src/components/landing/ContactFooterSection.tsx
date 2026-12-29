@@ -19,7 +19,7 @@ export function ContactFooterSection() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E3A857]">
                 HUBUNGI &amp; KUNJUNGI KAMI
               </p>
-              <h2 className="mt-2 font-display text-5xl leading-[0.95] font-extrabold uppercase tracking-tight text-white sm:text-6xl">
+              <h2 className="mt-2 font-display text-3xl leading-[1.05] font-extrabold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
                 SAMPAI JUMPA DI BAR LAYUNG.
               </h2>
             </div>
@@ -71,7 +71,7 @@ export function ContactFooterSection() {
           aria-hidden="true"
           className="mt-14 overflow-hidden select-none text-center"
         >
-          <p className="font-display text-[clamp(3.75rem,14vw,11.5rem)] leading-[0.82] font-extrabold uppercase tracking-tight text-white/[0.06]">
+          <p className="font-display text-[clamp(2.5rem,10vw,8rem)] leading-[0.9] font-extrabold uppercase tracking-tight text-white/[0.06]">
             LAYUNG COFFEE
           </p>
         </div>
