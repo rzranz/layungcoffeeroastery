@@ -6,12 +6,17 @@ import {
   AlertCircle,
   ArrowLeft,
   CalendarClock,
+  CreditCard,
   LayoutDashboard,
+  Lock,
+  LogOut,
   RefreshCw,
+  ShieldCheck,
   SlidersHorizontal,
   UtensilsCrossed,
 } from "lucide-react";
 import type {
+  AuthUser,
   CmsStoreSettings,
   EventBooking,
   MenuItem,
@@ -21,7 +26,10 @@ import type {
 import EventsCmsTab from "./EventsCmsTab";
 import MenuCmsTab from "./MenuCmsTab";
 import OverviewCmsTab, { type AdminTabId } from "./OverviewCmsTab";
+import PaymentCmsTab from "./PaymentCmsTab";
 import StoreCmsTab from "./StoreCmsTab";
+
+type ExtendedAdminTabId = AdminTabId | "payments";
 
 const QUICK_LINKS = [
   { href: "/", label: "Website" },
@@ -32,7 +40,20 @@ const QUICK_LINKS = [
 ];
 
 export default function AdminWorkspace() {
-  const [activeTab, setActiveTab] = useState<AdminTabId>("overview");
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [usingDemoCredentials, setUsingDemoCredentials] = useState(false);
+  const [databaseInfo, setDatabaseInfo] = useState<{
+    configured: boolean;
+    provider: string;
+  } | null>(null);
+
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginSubmitting, setLoginSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<ExtendedAdminTabId>("overview");
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [bookings, setBookings] = useState<EventBooking[]>([]);
@@ -43,6 +64,70 @@ export default function AdminWorkspace() {
   const [initialLoading, setInitialLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const checkAuthSession = useCallback(async () => {
+    setAuthLoading(true);
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        user?: AuthUser | null;
+        usingDemoCredentials?: boolean;
+        database?: { configured: boolean; provider: string };
+      };
+      setUsingDemoCredentials(Boolean(data.usingDemoCredentials));
+      if (res.ok && data.authenticated && data.user) {
+        setAuthUser(data.user);
+        setDatabaseInfo(data.database ?? null);
+      } else {
+        setAuthUser(null);
+      }
+    } catch {
+      setAuthUser(null);
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void checkAuthSession();
+  }, [checkAuthSession]);
+
+  const handleLoginSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (loginSubmitting) return;
+    setLoginSubmitting(true);
+    setLoginError(null);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        }),
+      });
+      const data = (await res.json()) as { user?: AuthUser; error?: string };
+      if (!res.ok || !data.user) {
+        throw new Error(data.error ?? "Email atau kata sandi salah.");
+      }
+      setAuthUser(data.user);
+      setLoginPassword("");
+      await checkAuthSession();
+    } catch (err) {
+      setLoginError(
+        err instanceof Error ? err.message : "Gagal masuk ke CMS Admin."
+      );
+    } finally {
+      setLoginSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setAuthUser(null);
+    setActiveTab("overview");
+  };
 
   const fetchAllData = useCallback(async (isInitial = false) => {
     if (!isInitial) setSyncing(true);
@@ -87,16 +172,19 @@ export default function AdminWorkspace() {
   }, []);
 
   useEffect(() => {
+    if (!authUser) return;
     void fetchAllData(true);
-  }, [fetchAllData]);
+  }, [authUser, fetchAllData]);
 
   const pendingEventsCount = useMemo(
     () => bookings.filter((b) => b.status === "pending").length,
     [bookings]
   );
 
+  const isSuperadmin = authUser?.role === "superadmin";
+
   const tabs: Array<{
-    id: AdminTabId;
+    id: ExtendedAdminTabId;
     label: string;
     icon: typeof LayoutDashboard;
     badge?: number;
@@ -117,7 +205,145 @@ export default function AdminWorkspace() {
       highlightBadge: pendingEventsCount > 0,
     },
     { id: "store", label: "Konten & Toko", icon: SlidersHorizontal },
+    ...(isSuperadmin
+      ? [
+          {
+            id: "payments" as const,
+            label: "Pembayaran & Sistem",
+            icon: CreditCard,
+          },
+        ]
+      : []),
   ];
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F5F2] px-4">
+        <p className="font-mono text-xs text-[#6B655F]">
+          Memeriksa sesi admin...
+        </p>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F5F2] px-4 py-10 text-[#161514]">
+        <div className="w-full max-w-md rounded-3xl border border-[#E6E1DA] bg-white p-7 shadow-sm sm:p-8">
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/layung-logo.jpg"
+              alt="Logo Layung Coffee Roastery"
+              width={44}
+              height={44}
+              className="h-11 w-11 rounded-full border border-[#E6E1DA] object-cover"
+            />
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#B84718] uppercase">
+                Akses Internal
+              </p>
+              <h1 className="font-display text-2xl font-extrabold uppercase">
+                Login CMS Layung
+              </h1>
+            </div>
+          </div>
+
+          <p className="mt-3 text-xs leading-relaxed text-[#6B655F]">
+            Masuk sebagai <strong>Admin Operasional</strong> (kelola menu, event,
+            konten toko) atau <strong>Superadmin</strong> (akses penuh termasuk
+            rekening pembayaran & konfigurasi QRIS API).
+          </p>
+
+          <form onSubmit={handleLoginSubmit} className="mt-6 space-y-4">
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+              >
+                Email Admin
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                required
+                autoComplete="username"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="superadmin@layungcoffee.id"
+                className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#C84E1B] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#6B655F] uppercase"
+              >
+                Kata Sandi
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Masukkan kata sandi"
+                className="min-h-[44px] w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3.5 py-2.5 text-sm text-[#161514] focus:border-[#C84E1B] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            {loginError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{loginError}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loginSubmitting}
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#161514] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C84E1B] disabled:opacity-50"
+            >
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span>{loginSubmitting ? "Memverifikasi..." : "Masuk ke CMS"}</span>
+            </button>
+          </form>
+
+          {usingDemoCredentials && (
+            <div className="mt-6 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-4 text-xs text-[#5C5650]">
+              <p className="font-semibold text-[#161514]">
+                Kredensial Default (Mode Dev / Sebelum Env Diset):
+              </p>
+              <div className="mt-2 space-y-1.5 font-mono text-[11px]">
+                <p>
+                  <strong>Superadmin:</strong> superadmin@layungcoffee.id / LayungSuper#2026
+                </p>
+                <p>
+                  <strong>Operasional:</strong> operasional@layungcoffee.id / LayungOps#2026
+                </p>
+              </div>
+              <p className="mt-2 text-[11px]">
+                Ubah di Vercel Environment Variables (SUPERADMIN_PASSWORD & ADMIN_OPS_PASSWORD) sebelum live penuh.
+              </p>
+            </div>
+          )}
+
+          <div className="mt-5 text-center">
+            <Link
+              href="/"
+              className="text-xs font-semibold text-[#6B655F] hover:text-[#161514]"
+            >
+              Kembali ke Beranda Layung Coffee
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F5F2] pb-12 text-[#161514]">
@@ -153,6 +379,11 @@ export default function AdminWorkspace() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#F28C5E]" aria-hidden="true" />
+                <span>{isSuperadmin ? "Superadmin" : "Admin Operasional"}</span>
+              </div>
+
               <button
                 type="button"
                 onClick={() => void fetchAllData(false)}
@@ -164,6 +395,15 @@ export default function AdminWorkspace() {
                   aria-hidden="true"
                 />
                 <span className="hidden sm:inline">Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/85 transition hover:bg-red-500/20 hover:text-white"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Keluar</span>
               </button>
 
               <nav
@@ -280,6 +520,15 @@ export default function AdminWorkspace() {
             settings={cmsSettings}
             loading={initialLoading}
             onSettingsSaved={(updated) => setCmsSettings(updated)}
+          />
+        )}
+
+        {activeTab === "payments" && isSuperadmin && (
+          <PaymentCmsTab
+            settings={cmsSettings}
+            databaseInfo={databaseInfo}
+            usingDemoCredentials={usingDemoCredentials}
+            onUpdated={(updated) => setCmsSettings(updated)}
           />
         )}
       </main>
