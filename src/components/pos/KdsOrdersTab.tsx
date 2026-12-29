@@ -7,7 +7,9 @@ import {
   CheckCircle2,
   ChefHat,
   Clock,
+  FileImage,
   Receipt,
+  X,
   XCircle,
 } from "lucide-react";
 import { formatIDR, formatTime } from "@/lib/format";
@@ -59,6 +61,9 @@ export default function KdsOrdersTab({
   const [payingOrder, setPayingOrder] = useState<Order | null>(null);
   const [paySubmitting, setPaySubmitting] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [verifyingOrder, setVerifyingOrder] = useState<Order | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [verifyBusy, setVerifyBusy] = useState(false);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((ord) => {
@@ -110,6 +115,46 @@ export default function KdsOrdersTab({
       );
     } finally {
       setBusyOrderId(null);
+    }
+  };
+
+  const handleVerifyProof = async (
+    order: Order,
+    decision: "paid" | "rejected"
+  ) => {
+    setVerifyBusy(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/orders/${order.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          decision === "paid"
+            ? {
+                paymentStatus: "paid",
+                paymentMethod: order.paymentMethod ?? "manual_transfer",
+              }
+            : {
+                paymentStatus: "rejected",
+                paymentRejectionReason:
+                  rejectReason.trim() ||
+                  "Bukti transfer belum sesuai nominal atau rekening tujuan.",
+              }
+        ),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error ?? "Gagal memverifikasi bukti pembayaran.");
+      }
+      setVerifyingOrder(null);
+      setRejectReason("");
+      await onRefresh();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Gagal memverifikasi bukti."
+      );
+    } finally {
+      setVerifyBusy(false);
     }
   };
 
@@ -260,10 +305,20 @@ export default function KdsOrdersTab({
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                         order.paymentStatus === "paid"
                           ? "bg-emerald-100 text-emerald-800"
+                          : order.paymentStatus === "pending_verification"
+                          ? "bg-amber-100 text-amber-900"
+                          : order.paymentStatus === "rejected"
+                          ? "bg-red-100 text-red-800"
                           : "bg-red-100 text-red-700"
                       }`}
                     >
-                      {order.paymentStatus === "paid" ? "LUNAS" : "BELUM BAYAR"}
+                      {order.paymentStatus === "paid"
+                        ? "LUNAS"
+                        : order.paymentStatus === "pending_verification"
+                        ? "CEK BUKTI"
+                        : order.paymentStatus === "rejected"
+                        ? "BUKTI DITOLAK"
+                        : "BELUM BAYAR"}
                     </span>
                   </div>
                 </div>
@@ -369,7 +424,25 @@ export default function KdsOrdersTab({
                       )}
                   </div>
 
-                  {order.paymentStatus === "unpaid" &&
+                  {order.paymentStatus === "pending_verification" &&
+                    order.status !== "cancelled" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRejectReason("");
+                          setVerifyingOrder(order);
+                        }}
+                        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-amber-700"
+                      >
+                        <FileImage className="h-4 w-4" />
+                        <span>
+                          Periksa Bukti Transfer ({order.paymentChannel ?? "Manual"})
+                        </span>
+                      </button>
+                    )}
+
+                  {(order.paymentStatus === "unpaid" ||
+                    order.paymentStatus === "rejected") &&
                     order.status !== "cancelled" && (
                       <button
                         type="button"
@@ -398,6 +471,94 @@ export default function KdsOrdersTab({
               </article>
             );
           })}
+        </div>
+      )}
+
+      {verifyingOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161514]/70 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Verifikasi Bukti Transfer"
+          onClick={() => setVerifyingOrder(null)}
+        >
+          <div
+            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[#E6E1DA] pb-3">
+              <div>
+                <p className="font-mono text-xs font-bold text-[#B84718] uppercase">
+                  Verifikasi Transfer Manual
+                </p>
+                <h3 className="mt-0.5 font-display text-2xl font-bold uppercase">
+                  #{verifyingOrder.orderNumber} · {formatIDR(verifyingOrder.total)}
+                </h3>
+                <p className="text-xs text-[#6B655F]">
+                  {verifyingOrder.customerName} · Channel:{" "}
+                  {verifyingOrder.paymentChannel ?? "Transfer Manual"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVerifyingOrder(null)}
+                aria-label="Tutup modal verifikasi"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F5F2] text-[#161514]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4">
+              {verifyingOrder.paymentProofDataUrl ? (
+                <img
+                  src={verifyingOrder.paymentProofDataUrl}
+                  alt={`Bukti transfer pesanan ${verifyingOrder.orderNumber}`}
+                  className="max-h-72 w-full rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] object-contain"
+                />
+              ) : (
+                <div className="rounded-2xl border border-dashed border-[#E6E1DA] bg-[#F7F5F2] p-6 text-center text-xs text-[#6B655F]">
+                  Tamu belum melampirkan gambar bukti transfer.
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4">
+              <label
+                htmlFor="reject-reason"
+                className="mb-1 block text-[11px] font-semibold text-[#6B655F] uppercase"
+              >
+                Catatan Penolakan (Jika Ditolak)
+              </label>
+              <input
+                id="reject-reason"
+                type="text"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Misal: Nominal kurang atau gambar buram"
+                className="w-full rounded-xl border border-[#E6E1DA] bg-[#F7F5F2] px-3 py-2 text-xs text-[#161514]"
+              />
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={() => void handleVerifyProof(verifyingOrder, "rejected")}
+                className="min-h-[44px] rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
+              >
+                Tolak Bukti
+              </button>
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={() => void handleVerifyProof(verifyingOrder, "paid")}
+                className="min-h-[44px] rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                Terima &amp; Lunas
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

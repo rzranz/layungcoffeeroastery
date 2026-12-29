@@ -6,11 +6,14 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ChefHat,
   Clock,
   Coffee,
+  Copy,
   Home,
+  Landmark,
   MapPin,
   Minus,
   Plus,
@@ -21,18 +24,23 @@ import {
   Search,
   ShoppingBag,
   Trash2,
+  Upload,
   UtensilsCrossed,
+  Wallet,
   X,
 } from "lucide-react";
 import { MENU_CATEGORIES } from "@/constants/menu";
 import { SIGNATURE_SPOTLIGHT, STORE_INFO } from "@/constants/landing";
 import { formatIDR, formatTime } from "@/lib/format";
+import { compressImageFileToDataUrl } from "@/lib/image-compress";
 import type {
+  CmsStoreSettings,
   MenuCategory,
   MenuItem,
   Order,
   OrderItemModifiers,
   OrderStatus,
+  PaymentConfig,
   TableWithOrders,
 } from "@/types";
 import ItemCustomizeModal from "./ItemCustomizeModal";
@@ -52,11 +60,45 @@ interface CartLine {
 }
 
 const STORAGE_KEY_PREFIX = "layung_customer_orders_";
+const SNAPSHOT_KEY_PREFIX = "layung_customer_snapshots_";
 const NAME_STORAGE_KEY = "layung_customer_name";
 const SPLASH_SEEN_KEY = "layung_splash_seen";
 
 function getOrderStorageKey(tableId: string): string {
   return `${STORAGE_KEY_PREFIX}${tableId.toUpperCase()}`;
+}
+
+function getSnapshotStorageKey(tableId: string): string {
+  return `${SNAPSHOT_KEY_PREFIX}${tableId.toUpperCase()}`;
+}
+
+function loadOrderSnapshots(tableId: string): Order[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(getSnapshotStorageKey(tableId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as Order[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOrderSnapshots(tableId: string, orders: Order[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    // Strip large proof data URL from localStorage cache to avoid quota errors
+    const slim = orders.slice(0, 15).map((o) => ({
+      ...o,
+      paymentProofDataUrl: o.paymentProofDataUrl ? "uploaded" : null,
+    }));
+    window.localStorage.setItem(
+      getSnapshotStorageKey(tableId),
+      JSON.stringify(slim)
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 function buildCartKey(itemId: string, modifiers?: OrderItemModifiers): string {
@@ -129,8 +171,17 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [tables, setTables] = useState<TableWithOrders[]>([]);
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [selectedPayMethod, setSelectedPayMethod] = useState<
+    "manual_transfer" | "qris"
+  >("manual_transfer");
+  const [selectedAccountId, setSelectedAccountId] = useState<string>("");
+  const [copiedAccId, setCopiedAccId] = useState<string | null>(null);
+  const [proofDataUrl, setProofDataUrl] = useState<string | null>(null);
+  const [proofCompressing, setProofCompressing] = useState(false);
 
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory | "Semua">("Semua");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -182,12 +233,15 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
 
   // Restore saved customer name & table-scoped tracked orders
   useEffect(() => {
-    setTrackedIds(loadTrackedIds(tableId));
-    setTrackedOrders([]);
+    const savedIds = loadTrackedIds(tableId);
+    const savedSnapshots = loadOrderSnapshots(tableId);
+    setTrackedIds(savedIds);
+    setTrackedOrders(savedSnapshots);
     setOrdersHydrated(false);
     setLastOrder(null);
     setReorderNotice(null);
     setCart([]);
+    setProofDataUrl(null);
     try {
       const savedName = window.localStorage.getItem(NAME_STORAGE_KEY);
       if (savedName) setCustomerName(savedName);
@@ -224,9 +278,10 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
     setLoading(true);
     setError(null);
     try {
-      const [menuRes, tablesRes] = await Promise.all([
+      const [menuRes, tablesRes, cmsRes] = await Promise.all([
         fetch("/api/menu?available=true", { cache: "no-store" }),
         fetch("/api/tables", { cache: "no-store" }),
+        fetch("/api/cms", { cache: "no-store" }),
       ]);
       if (!menuRes.ok || !tablesRes.ok) {
         throw new Error("Gagal memuat menu Layung Coffee. Coba muat ulang.");
@@ -235,6 +290,15 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
       const tablesData = (await tablesRes.json()) as { tables: TableWithOrders[] };
       setMenuItems(menuData.items ?? []);
       setTables(tablesData.tables ?? []);
+      if (cmsRes.ok) {
+        const cmsData = (await cmsRes.json()) as { settings?: CmsStoreSettings };
+        const cfg = cmsData.settings?.paymentConfig ?? null;
+        setPaymentConfig(cfg);
+        const firstActive = cfg?.accounts.find((a) => a.active);
+        if (firstActive) {
+          setSelectedAccountId((prev) => prev || firstActive.id);
+        }
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Terjadi kendala koneksi ke server."
@@ -263,10 +327,22 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
         if (!res.ok) return;
         const data = (await res.json()) as { orders: Order[] };
         const idSet = new Set(ids);
-        const matched = (data.orders ?? []).filter(
+        const serverMatched = (data.orders ?? []).filter(
           (o) => idSet.has(o.id) && o.tableId === tableId
         );
-        setTrackedOrders(matched);
+        // Merge with cached local snapshots so orders don't vanish during serverless /tmp cold starts before DB is attached
+        const cached = loadOrderSnapshots(tableId).filter((o) =>
+          idSet.has(o.id)
+        );
+        const mergedMap = new Map<string, Order>();
+        for (const ord of cached) mergedMap.set(ord.id, ord);
+        for (const ord of serverMatched) mergedMap.set(ord.id, ord);
+        const merged = Array.from(mergedMap.values()).sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        setTrackedOrders(merged);
+        saveOrderSnapshots(tableId, merged);
       } catch {
         // Silent retry next interval
       } finally {
@@ -465,6 +541,19 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
     setCartDrawerOpen(true);
   };
 
+  const activeAccounts = useMemo(
+    () => (paymentConfig?.accounts ?? []).filter((acc) => acc.active),
+    [paymentConfig]
+  );
+
+  const selectedAccount = useMemo(
+    () =>
+      activeAccounts.find((a) => a.id === selectedAccountId) ??
+      activeAccounts[0] ??
+      null,
+    [activeAccounts, selectedAccountId]
+  );
+
   const cartSummary = useMemo(() => {
     const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
     const subtotal = cart.reduce((sum, line) => {
@@ -475,12 +564,64 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
       return sum + (line.item.price + extra) * line.quantity;
     }, 0);
     const taxAmount = Math.round(subtotal * 0.1);
-    const total = subtotal + taxAmount;
-    return { itemCount, subtotal, taxAmount, total };
-  }, [cart]);
+    const baseTotal = subtotal + taxAmount;
+    const qrisPercent = paymentConfig?.qrisAdminFeePercent ?? 0.7;
+    const qrisFee = Math.round(baseTotal * (qrisPercent / 100));
+    const manualFee = paymentConfig?.manualAdminFee ?? 0;
+    const paymentFee =
+      selectedPayMethod === "qris" ? qrisFee : manualFee;
+    const total = baseTotal + paymentFee;
+    return {
+      itemCount,
+      subtotal,
+      taxAmount,
+      baseTotal,
+      qrisPercent,
+      qrisFee,
+      manualFee,
+      paymentFee,
+      total,
+    };
+  }, [cart, paymentConfig, selectedPayMethod]);
+
+  const handleProofFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setProofCompressing(true);
+    setSubmitError(null);
+    try {
+      const compressed = await compressImageFileToDataUrl(file);
+      setProofDataUrl(compressed);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Gagal memproses bukti transfer."
+      );
+    } finally {
+      setProofCompressing(false);
+    }
+  };
+
+  const handleCopyAccount = async (accId: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAccId(accId);
+      window.setTimeout(() => setCopiedAccId(null), 1600);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
 
   const handleSubmitOrder = async () => {
     if (cart.length === 0 || submittingRef.current) return;
+    if (selectedPayMethod === "manual_transfer" && !proofDataUrl) {
+      setSubmitError(
+        "Unggah foto/screenshot bukti transfer terlebih dahulu agar kasir dapat memverifikasi."
+      );
+      return;
+    }
+
     submittingRef.current = true;
     setSubmitting(true);
     setSubmitError(null);
@@ -493,6 +634,17 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
           source: "table_qr",
           tableId,
           customerName: customerName.trim() || undefined,
+          paymentMethod: selectedPayMethod,
+          paymentChannel:
+            selectedPayMethod === "manual_transfer"
+              ? selectedAccount?.providerName ?? "Transfer Manual"
+              : `QRIS (${(paymentConfig?.qrisProvider ?? "midtrans").toUpperCase()})`,
+          paymentProofDataUrl:
+            selectedPayMethod === "manual_transfer" ? proofDataUrl : null,
+          paymentStatus:
+            selectedPayMethod === "manual_transfer"
+              ? "pending_verification"
+              : "unpaid",
           items: cart.map((line) => ({
             menuItemId: line.item.id,
             quantity: line.quantity,
@@ -505,18 +657,34 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
         throw new Error(data.error ?? "Gagal mengirim pesanan ke barista.");
       }
 
+      if (selectedPayMethod === "qris") {
+        // Trigger QRIS API stub so payment gateway integration path is exercised
+        void fetch("/api/payments/qris", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderNumber: data.order.orderNumber,
+            amount: data.order.total,
+            customerName: data.order.customerName,
+          }),
+        }).catch(() => {});
+      }
+
       const nextIds = [
         data.order.id,
         ...trackedIds.filter((id) => id !== data.order!.id),
       ];
       saveTrackedIds(tableId, nextIds);
       setTrackedIds(nextIds);
-      setTrackedOrders((prev) => [
-        data.order!,
-        ...prev.filter((o) => o.id !== data.order!.id),
-      ]);
+      const nextOrders = [
+        data.order,
+        ...trackedOrders.filter((o) => o.id !== data.order!.id),
+      ];
+      setTrackedOrders(nextOrders);
+      saveOrderSnapshots(tableId, nextOrders);
       setLastOrder(data.order);
       setReorderNotice(null);
+      setProofDataUrl(null);
       setCart([]);
       setCartDrawerOpen(false);
       setActiveTab("orders");
@@ -1346,14 +1514,30 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                                     className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                                       order.paymentStatus === "paid"
                                         ? "bg-emerald-50 text-emerald-700"
+                                        : order.paymentStatus === "pending_verification"
+                                        ? "bg-amber-50 text-amber-800"
+                                        : order.paymentStatus === "rejected"
+                                        ? "bg-red-50 text-red-700"
                                         : "bg-[#F7F5F2] text-[#5C5650]"
                                     }`}
                                   >
                                     {order.paymentStatus === "paid"
                                       ? "Lunas"
+                                      : order.paymentStatus === "pending_verification"
+                                      ? "Verifikasi Kasir"
+                                      : order.paymentStatus === "rejected"
+                                      ? "Bukti Ditolak"
+                                      : order.paymentMethod === "qris"
+                                      ? "QRIS API (Preview)"
                                       : "Bayar di Kasir"}
                                   </span>
                                 </div>
+                                {order.paymentStatus === "rejected" &&
+                                  order.paymentRejectionReason && (
+                                    <p className="mt-1 text-[11px] font-medium text-red-700">
+                                      {order.paymentRejectionReason}
+                                    </p>
+                                  )}
                                 <p className="mt-0.5 font-mono text-sm font-bold text-[#161514]">
                                   {formatIDR(order.total)}
                                 </p>
@@ -1584,6 +1768,194 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                       })}
                     </ul>
                   )}
+                  {cart.length > 0 && (
+                    <div className="space-y-3 border-t border-[#E6E1DA] pt-4">
+                      <p className="text-[11px] font-bold tracking-wider text-[#5C5650] uppercase">
+                        Pilih Metode Pembayaran
+                      </p>
+
+                      <div className="grid grid-cols-1 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPayMethod("manual_transfer");
+                            setSubmitError(null);
+                          }}
+                          className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                            selectedPayMethod === "manual_transfer"
+                              ? "border-[#161514] bg-[#F7F5F2]"
+                              : "border-[#E6E1DA] bg-white"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-[#161514]" />
+                            <div>
+                              <p className="text-xs font-bold text-[#161514]">
+                                Transfer Bank / E-Wallet Layung
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-[#5C5650]">
+                                Upload bukti bayar · Dicek manual oleh kasir
+                              </p>
+                            </div>
+                          </div>
+                          <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
+                            {cartSummary.manualFee === 0
+                              ? "Admin Rp 0"
+                              : `+${formatIDR(cartSummary.manualFee)}`}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPayMethod("qris");
+                            setSubmitError(null);
+                          }}
+                          className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                            selectedPayMethod === "qris"
+                              ? "border-[#161514] bg-[#F7F5F2]"
+                              : "border-[#E6E1DA] bg-white"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <QrCode className="mt-0.5 h-4 w-4 shrink-0 text-[#B84718]" />
+                            <div>
+                              <p className="text-xs font-bold text-[#161514]">
+                                QRIS Otomatis (API Gateway)
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-[#5C5650]">
+                                Verifikasi otomatis · Biaya layanan {cartSummary.qrisPercent}%
+                              </p>
+                            </div>
+                          </div>
+                          <span className="shrink-0 rounded-md bg-[#F7F5F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#5C5650]">
+                            +{formatIDR(cartSummary.qrisFee)}
+                          </span>
+                        </button>
+                      </div>
+
+                      {selectedPayMethod === "manual_transfer" ? (
+                        <div className="space-y-3 rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-3.5">
+                          <p className="text-[11px] font-semibold text-[#5C5650]">
+                            Pilih rekening tujuan transfer:
+                          </p>
+                          <div className="space-y-2">
+                            {activeAccounts.map((acc) => {
+                              const isChosen = selectedAccount?.id === acc.id;
+                              return (
+                                <div
+                                  key={acc.id}
+                                  className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 ${
+                                    isChosen
+                                      ? "border-[#161514] bg-white"
+                                      : "border-[#E6E1DA] bg-white/70"
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedAccountId(acc.id)}
+                                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                                  >
+                                    {acc.type === "bank" ? (
+                                      <Landmark className="h-4 w-4 shrink-0 text-[#161514]" />
+                                    ) : (
+                                      <Wallet className="h-4 w-4 shrink-0 text-[#B84718]" />
+                                    )}
+                                    <div className="min-w-0">
+                                      <p className="truncate text-xs font-bold text-[#161514]">
+                                        {acc.providerName}
+                                      </p>
+                                      <p className="truncate font-mono text-[11px] text-[#5C5650]">
+                                        {acc.accountNumber} · {acc.accountHolder}
+                                      </p>
+                                    </div>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleCopyAccount(
+                                        acc.id,
+                                        acc.accountNumber
+                                      )
+                                    }
+                                    aria-label={`Salin nomor ${acc.providerName}`}
+                                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#E6E1DA] bg-[#F7F5F2] px-2.5 text-[11px] font-semibold text-[#161514]"
+                                  >
+                                    {copiedAccId === acc.id ? (
+                                      <>
+                                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                                        <span>Salin</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="h-3.5 w-3.5" />
+                                        <span>Salin</span>
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="proof-upload-input"
+                              className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#161514]/30 bg-white px-3 py-3 text-xs font-semibold text-[#161514] hover:border-[#C84E1B]"
+                            >
+                              <Upload className="h-4 w-4 text-[#B84718]" />
+                              <span>
+                                {proofCompressing
+                                  ? "Memproses gambar..."
+                                  : proofDataUrl
+                                  ? "Ganti Foto Bukti Pembayaran"
+                                  : "Unggah Bukti Transfer (JPG/PNG)"}
+                              </span>
+                            </label>
+                            <input
+                              id="proof-upload-input"
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => void handleProofFileChange(e)}
+                              className="sr-only"
+                            />
+                            {proofDataUrl && (
+                              <div className="mt-2 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-2">
+                                <img
+                                  src={proofDataUrl}
+                                  alt="Preview bukti transfer"
+                                  className="h-12 w-12 rounded-lg object-cover"
+                                />
+                                <p className="flex-1 text-[11px] font-semibold text-emerald-900">
+                                  Bukti pembayaran siap dikirim ke kasir
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => setProofDataUrl(null)}
+                                  aria-label="Hapus bukti transfer"
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg text-emerald-800 hover:bg-emerald-100"
+                                >
+                                  <X className="h-4 w-4" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="rounded-2xl border border-[#E6E1DA] bg-[#F7F5F2] p-3.5 text-xs text-[#5C5650]">
+                          <p className="font-semibold text-[#161514]">
+                            QRIS API ({(paymentConfig?.qrisProvider ?? "midtrans").toUpperCase()})
+                          </p>
+                          <p className="mt-1 leading-relaxed">
+                            Biaya layanan gateway {cartSummary.qrisPercent}% (
+                            {formatIDR(cartSummary.qrisFee)}) ditambahkan otomatis.
+                            API key payment gateway dapat diaktifkan kapan saja oleh
+                            Superadmin melalui Vercel Environment Variables.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="border-t border-[#E6E1DA] bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -1600,9 +1972,23 @@ export default function MobileQrAppClient({ tableId }: MobileQrAppClientProps) {
                         {formatIDR(cartSummary.taxAmount)}
                       </span>
                     </div>
+                    <div className="flex justify-between text-[#6B655F]">
+                      <span>
+                        Biaya Admin (
+                        {selectedPayMethod === "qris"
+                          ? `QRIS ${cartSummary.qrisPercent}%`
+                          : "Transfer Manual"}
+                        )
+                      </span>
+                      <span className="font-mono font-medium text-[#161514]">
+                        {cartSummary.paymentFee === 0
+                          ? "Rp 0"
+                          : formatIDR(cartSummary.paymentFee)}
+                      </span>
+                    </div>
                     <div className="flex justify-between border-t border-[#E6E1DA] pt-2 text-sm font-bold text-[#161514]">
                       <span>Total Bayar</span>
-                      <span className="font-mono text-[#D95B26]">
+                      <span className="font-mono text-[#B84718]">
                         {formatIDR(cartSummary.total)}
                       </span>
                     </div>
