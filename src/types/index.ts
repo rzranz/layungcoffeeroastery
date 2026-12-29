@@ -304,6 +304,89 @@ export interface CmsStoreSettings {
   updatedAt: string;
 }
 
+export type CareerDepartment =
+  | "Bar & Coffee"
+  | "Kitchen & Pastry"
+  | "Operasional"
+  | "Roastery";
+
+export type CareerEmploymentType =
+  | "Full-Time"
+  | "Part-Time"
+  | "Freelance / Weekend";
+
+export type CareerApplicationStatus =
+  | "new"
+  | "reviewing"
+  | "interview"
+  | "hired"
+  | "declined";
+
+export interface CareerJob {
+  id: string;
+  title: string;
+  department: CareerDepartment;
+  employmentType: CareerEmploymentType;
+  location: string;
+  urgent: boolean;
+  isOpen: boolean;
+  summary: string;
+  responsibilities: string[];
+  requirements: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCareerJobInput {
+  title: string;
+  department: CareerDepartment;
+  employmentType: CareerEmploymentType;
+  location?: string;
+  urgent?: boolean;
+  isOpen?: boolean;
+  summary: string;
+  responsibilities?: string[];
+  requirements?: string[];
+}
+
+export interface UpdateCareerJobInput {
+  title?: string;
+  department?: CareerDepartment;
+  employmentType?: CareerEmploymentType;
+  location?: string;
+  urgent?: boolean;
+  isOpen?: boolean;
+  summary?: string;
+  responsibilities?: string[];
+  requirements?: string[];
+}
+
+export interface CareerApplication {
+  id: string;
+  jobId: string | null;
+  jobTitle: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  experienceSummary: string;
+  cvUrl: string;
+  availability: string;
+  status: CareerApplicationStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCareerApplicationInput {
+  jobId?: string | null;
+  jobTitle: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  experienceSummary: string;
+  cvUrl?: string;
+  availability?: string;
+}
+
 // Legacy exports kept for backward compatibility with unused legacy components
 export interface Product {
   id: number;

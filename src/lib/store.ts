@@ -5,7 +5,14 @@ import crypto from "node:crypto";
 import { MENU_CATEGORIES, MENU_ITEMS } from "@/constants/menu";
 import { SIGNATURE_SPOTLIGHT, STORE_INFO } from "@/constants/landing";
 import type {
+  CareerApplication,
+  CareerApplicationStatus,
+  CareerDepartment,
+  CareerEmploymentType,
+  CareerJob,
   CmsStoreSettings,
+  CreateCareerApplicationInput,
+  CreateCareerJobInput,
   CreateEventBookingInput,
   CreateMenuItemInput,
   CreateOrderInput,
@@ -29,6 +36,7 @@ import type {
   TableInfo,
   TableStatus,
   TableWithOrders,
+  UpdateCareerJobInput,
   UpdateEventBookingInput,
   UpdateMenuItemInput,
   UpdateOrderInput,
@@ -53,6 +61,8 @@ interface StoreData {
   eventBookings: EventBooking[];
   eventSeq: number;
   cmsSettings: CmsStoreSettings;
+  careerJobs: CareerJob[];
+  careerApplications: CareerApplication[];
 }
 
 const DATA_DIR = process.env.VERCEL
@@ -191,6 +201,81 @@ function createInitialCmsSettings(): CmsStoreSettings {
   };
 }
 
+function createInitialCareerJobs(): CareerJob[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: "job_barista_ft",
+      title: "Barista Full-Time",
+      department: "Bar & Coffee",
+      employmentType: "Full-Time",
+      location: "Arcamanik, Bandung",
+      urgent: true,
+      isOpen: true,
+      summary:
+        "Meracik espresso, manual brew, dan signature drink Layung dengan konsistensi rasa serta keramahan pelayanan harian.",
+      responsibilities: [
+        "Menyiapkan pesanan kopi & non-kopi sesuai resep dan standar bar Layung.",
+        "Menjaga kebersihan mesin espresso, grinder, dan area bar sepanjang shift.",
+        "Menyambut tamu dengan ramah dan membantu rekomendasi menu.",
+      ],
+      requirements: [
+        "Memiliki minat kuat di dunia kopi (pengalaman barista menjadi nilai tambah).",
+        "Komunikatif, rapi, jujur, dan siap bekerja dalam sistem shift.",
+        "Domisili Bandung Timur / Arcamanik dan sekitarnya diutamakan.",
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "job_barista_pt",
+      title: "Barista Part-Time / Weekend",
+      department: "Bar & Coffee",
+      employmentType: "Part-Time",
+      location: "Arcamanik, Bandung",
+      urgent: true,
+      isOpen: true,
+      summary:
+        "Cocok untuk mahasiswa atau pekerja fleksibel yang siap mendukung operasional bar di jam ramai dan akhir pekan.",
+      responsibilities: [
+        "Membantu operasional bar, penyajian minuman, dan penerimaan pesanan.",
+        "Menjaga kerapian area duduk indoor, semi-outdoor, dan rooftop.",
+        "Bekerja sama dengan tim shift saat puncak kunjungan akhir pekan.",
+      ],
+      requirements: [
+        "Bersedia mengambil shift sore atau akhir pekan (Sabtu/Minggu).",
+        "Cepat belajar, sigap, dan nyaman melayani pelanggan secara langsung.",
+        "Pelatihan dasar penyeduhan kopi disediakan oleh tim Layung.",
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "job_kitchen_crew",
+      title: "Kitchen & Pastry Crew",
+      department: "Kitchen & Pastry",
+      employmentType: "Full-Time",
+      location: "Arcamanik, Bandung",
+      urgent: false,
+      isOpen: true,
+      summary:
+        "Menyiapkan hidangan pendamping kopi, pastry, serta paket catering untuk kebutuhan event dan gathering di Layung.",
+      responsibilities: [
+        "Mempersiapkan bahan, plating, dan menjaga kesegaran pastry & makanan harian.",
+        "Menjaga standar higienitas dapur serta pencatatan stok bahan baku.",
+        "Mendukung persiapan konsumsi saat ada reservasi acara komunitas/kantor.",
+      ],
+      requirements: [
+        "Terbiasa bekerja di dapur kafe/bakery minimal 6 bulan diutamakan.",
+        "Teliti terhadap kebersihan, rasa, dan kecepatan penyajian.",
+        "Siap bekerja dalam tim dan sistem shift.",
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
 function createInitialStore(): StoreData {
   return {
     orderSeq: 0,
@@ -200,6 +285,8 @@ function createInitialStore(): StoreData {
     eventBookings: [],
     eventSeq: 0,
     cmsSettings: createInitialCmsSettings(),
+    careerJobs: createInitialCareerJobs(),
+    careerApplications: [],
   };
 }
 
@@ -259,6 +346,12 @@ function ensureStoreFile(): StoreData {
                   : defaultCms.paymentConfig,
             }
           : defaultCms,
+      careerJobs: Array.isArray(parsed.careerJobs)
+        ? parsed.careerJobs
+        : createInitialCareerJobs(),
+      careerApplications: Array.isArray(parsed.careerApplications)
+        ? parsed.careerApplications
+        : [],
     };
 
     if (needsMigration) {
@@ -1258,4 +1351,201 @@ export function updateCmsSettings(
   current.updatedAt = new Date().toISOString();
   writeStore(store);
   return { ...current };
+}
+
+const VALID_CAREER_DEPARTMENTS: CareerDepartment[] = [
+  "Bar & Coffee",
+  "Kitchen & Pastry",
+  "Operasional",
+  "Roastery",
+];
+
+const VALID_CAREER_TYPES: CareerEmploymentType[] = [
+  "Full-Time",
+  "Part-Time",
+  "Freelance / Weekend",
+];
+
+const VALID_APPLICATION_STATUSES: CareerApplicationStatus[] = [
+  "new",
+  "reviewing",
+  "interview",
+  "hired",
+  "declined",
+];
+
+export function getCareerJobs(options?: { onlyOpen?: boolean }): CareerJob[] {
+  const store = ensureStoreFile();
+  let list = [...store.careerJobs];
+  if (options?.onlyOpen) {
+    list = list.filter((job) => job.isOpen);
+  }
+  return list.sort((a, b) => {
+    if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
+}
+
+export function createCareerJob(input: CreateCareerJobInput): CareerJob {
+  const store = ensureStoreFile();
+  const title = typeof input.title === "string" ? input.title.trim() : "";
+  if (title.length < 3) {
+    throw new StoreError(400, "Judul posisi minimal 3 karakter.");
+  }
+  const department = VALID_CAREER_DEPARTMENTS.includes(input.department)
+    ? input.department
+    : "Bar & Coffee";
+  const employmentType = VALID_CAREER_TYPES.includes(input.employmentType)
+    ? input.employmentType
+    : "Full-Time";
+  const now = new Date().toISOString();
+
+  const job: CareerJob = {
+    id: `job_${crypto.randomUUID().slice(0, 8)}`,
+    title,
+    department,
+    employmentType,
+    location: input.location?.trim() || "Arcamanik, Bandung",
+    urgent: Boolean(input.urgent),
+    isOpen: input.isOpen !== false,
+    summary: input.summary?.trim() || "",
+    responsibilities: Array.isArray(input.responsibilities)
+      ? input.responsibilities.map((r) => r.trim()).filter(Boolean)
+      : [],
+    requirements: Array.isArray(input.requirements)
+      ? input.requirements.map((r) => r.trim()).filter(Boolean)
+      : [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  store.careerJobs.unshift(job);
+  writeStore(store);
+  return { ...job };
+}
+
+export function updateCareerJob(
+  id: string,
+  patch: UpdateCareerJobInput
+): CareerJob {
+  const store = ensureStoreFile();
+  const job = store.careerJobs.find((j) => j.id === id);
+  if (!job) {
+    throw new StoreError(404, "Lowongan tidak ditemukan.");
+  }
+
+  if (typeof patch.title === "string" && patch.title.trim().length >= 3) {
+    job.title = patch.title.trim();
+  }
+  if (patch.department && VALID_CAREER_DEPARTMENTS.includes(patch.department)) {
+    job.department = patch.department;
+  }
+  if (
+    patch.employmentType &&
+    VALID_CAREER_TYPES.includes(patch.employmentType)
+  ) {
+    job.employmentType = patch.employmentType;
+  }
+  if (typeof patch.location === "string" && patch.location.trim()) {
+    job.location = patch.location.trim();
+  }
+  if (typeof patch.urgent === "boolean") {
+    job.urgent = patch.urgent;
+  }
+  if (typeof patch.isOpen === "boolean") {
+    job.isOpen = patch.isOpen;
+  }
+  if (typeof patch.summary === "string") {
+    job.summary = patch.summary.trim();
+  }
+  if (Array.isArray(patch.responsibilities)) {
+    job.responsibilities = patch.responsibilities
+      .map((r) => r.trim())
+      .filter(Boolean);
+  }
+  if (Array.isArray(patch.requirements)) {
+    job.requirements = patch.requirements
+      .map((r) => r.trim())
+      .filter(Boolean);
+  }
+
+  job.updatedAt = new Date().toISOString();
+  writeStore(store);
+  return { ...job };
+}
+
+export function deleteCareerJob(id: string): void {
+  const store = ensureStoreFile();
+  const idx = store.careerJobs.findIndex((j) => j.id === id);
+  if (idx === -1) {
+    throw new StoreError(404, "Lowongan tidak ditemukan.");
+  }
+  store.careerJobs.splice(idx, 1);
+  writeStore(store);
+}
+
+export function getCareerApplications(): CareerApplication[] {
+  const store = ensureStoreFile();
+  return [...store.careerApplications].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+}
+
+export function createCareerApplication(
+  input: CreateCareerApplicationInput
+): CareerApplication {
+  const store = ensureStoreFile();
+  const fullName =
+    typeof input.fullName === "string" ? input.fullName.trim() : "";
+  const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+  const jobTitle =
+    typeof input.jobTitle === "string" ? input.jobTitle.trim() : "";
+
+  if (fullName.length < 2) {
+    throw new StoreError(400, "Nama lengkap wajib diisi.");
+  }
+  if (phone.length < 8) {
+    throw new StoreError(400, "Nomor WhatsApp wajib diisi dengan benar.");
+  }
+  if (!jobTitle) {
+    throw new StoreError(400, "Posisi yang dilamar wajib dipilih.");
+  }
+
+  const now = new Date().toISOString();
+  const application: CareerApplication = {
+    id: `app_${crypto.randomUUID().slice(0, 8)}`,
+    jobId: input.jobId ?? null,
+    jobTitle,
+    fullName,
+    phone,
+    email: input.email?.trim() || "",
+    experienceSummary: input.experienceSummary?.trim() || "",
+    cvUrl: input.cvUrl?.trim() || "",
+    availability: input.availability?.trim() || "Siap mulai secepatnya",
+    status: "new",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  store.careerApplications.unshift(application);
+  writeStore(store);
+  return { ...application };
+}
+
+export function updateCareerApplicationStatus(
+  id: string,
+  status: CareerApplicationStatus
+): CareerApplication {
+  const store = ensureStoreFile();
+  const app = store.careerApplications.find((a) => a.id === id);
+  if (!app) {
+    throw new StoreError(404, "Data lamaran tidak ditemukan.");
+  }
+  if (!VALID_APPLICATION_STATUSES.includes(status)) {
+    throw new StoreError(400, "Status lamaran tidak valid.");
+  }
+  app.status = status;
+  app.updatedAt = new Date().toISOString();
+  writeStore(store);
+  return { ...app };
 }

@@ -111,3 +111,34 @@ create table if not exists cms_settings (
   payment_config jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- 7. Career Job Openings & Applications (for rapid / urgent hiring)
+create table if not exists career_jobs (
+  id text primary key,
+  title text not null,
+  department text not null,
+  employment_type text not null,
+  location text not null default 'Arcamanik, Bandung',
+  urgent boolean not null default false,
+  is_open boolean not null default true,
+  summary text not null default '',
+  responsibilities jsonb not null default '[]'::jsonb,
+  requirements jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists career_applications (
+  id text primary key,
+  job_id text null references career_jobs(id) on delete set null,
+  job_title text not null,
+  full_name text not null,
+  phone text not null,
+  email text not null default '',
+  experience_summary text not null default '',
+  cv_url text not null default '',
+  availability text not null default '',
+  status text not null default 'new' check (status in ('new', 'reviewing', 'interview', 'hired', 'declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
