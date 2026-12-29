@@ -72,10 +72,10 @@ export function LandingNavbar() {
 
         <div className="hidden items-center gap-2 md:flex">
           <Link
-            href="/menu"
+            href="/order"
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#C84E1B] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#AD4114]"
           >
-            Lihat Menu
+            Pesan dari Meja
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -115,11 +115,11 @@ export function LandingNavbar() {
           </div>
           <div className="mt-4 border-t border-[#E6E1DA] pt-4">
             <Link
-              href="/menu"
+              href="/order"
               onClick={() => setMobileOpen(false)}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#C84E1B] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white"
             >
-              Lihat Menu
+              Pesan dari Meja
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
