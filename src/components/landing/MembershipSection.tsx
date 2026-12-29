@@ -22,10 +22,10 @@ export function MembershipSection() {
         <div className="overflow-hidden rounded-[2rem] bg-[#161514] p-7 text-white sm:p-10 lg:p-14">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D95B26]/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#D95B26]">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#F28C5E]">
                 <Gift className="h-3.5 w-3.5" aria-hidden="true" />
                 LAYUNG SUNSET MEMBER
-              </span>
+              </p>
               <h2 className="mt-4 font-display text-5xl leading-[0.94] font-extrabold uppercase tracking-tight text-white sm:text-6xl">
                 KUMPULKAN STEMPEL, DAPATKAN GIFT SPESIAL.
               </h2>
@@ -37,14 +37,14 @@ export function MembershipSection() {
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
-                  href="/order"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#D95B26] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#BF4C1C]"
+                  href="/menu"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#C84E1B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#AD4114]"
                 >
-                  Mulai Pesan &amp; Kumpulkan
+                  Lihat Menu Minuman
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <span className="font-mono text-xs text-white/55">
-                  Klik stempel di kartu untuk simulasi
+                <span className="font-mono text-xs text-white/65">
+                  Scan QR di meja saat berkunjung untuk mengumpulkan stempel
                 </span>
               </div>
             </div>

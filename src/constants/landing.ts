@@ -200,8 +200,8 @@ export const CONTACT_ROWS = [
   {
     label: "Jam Operasional",
     value: STORE_INFO.hours,
-    actionLabel: "Pesan Sekarang",
-    href: "/order",
+    actionLabel: "Lihat Menu",
+    href: "/menu",
     external: false,
   },
 ] as const;

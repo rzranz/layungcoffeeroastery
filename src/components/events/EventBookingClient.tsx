@@ -316,13 +316,6 @@ export function EventBookingClient() {
             >
               Daftar Menu
             </Link>
-            <Link
-              href="/order"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-[#D95B26] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#BF4C1C]"
-            >
-              Pesan Meja
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
           </nav>
 
           <button
@@ -356,16 +349,6 @@ export function EventBookingClient() {
                 className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#161514] hover:bg-[#161514]/5"
               >
                 Daftar Menu Lengkap
-              </Link>
-            </div>
-            <div className="mt-3 border-t border-[#E6E1DA] pt-3">
-              <Link
-                href="/order"
-                onClick={() => setMobileNavOpen(false)}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#D95B26] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white"
-              >
-                Pesan Meja
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -1042,9 +1025,6 @@ export function EventBookingClient() {
             </Link>
             <Link href="/menu" className="transition-colors hover:text-white">
               Menu
-            </Link>
-            <Link href="/order" className="transition-colors hover:text-white">
-              Pesan Meja
             </Link>
           </div>
         </div>

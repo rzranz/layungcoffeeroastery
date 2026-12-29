@@ -27,10 +27,10 @@ export function AboutSection() {
               petani lokal.
             </p>
             <Link
-              href="/order"
-              className="inline-flex items-center gap-2 rounded-full bg-[#161514] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#D95B26]"
+              href="/menu"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#161514] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C84E1B]"
             >
-              Pesan dari Meja
+              Lihat Daftar Menu
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

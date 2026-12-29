@@ -88,12 +88,6 @@ export function ContactFooterSection() {
             <Link href="/events" className="transition-colors hover:text-white">
               Event
             </Link>
-            <Link href="/order" className="transition-colors hover:text-white">
-              Pesan Meja
-            </Link>
-            <Link href="/table/T01" className="transition-colors hover:text-white">
-              Demo QR T01
-            </Link>
           </div>
         </div>
       </div>

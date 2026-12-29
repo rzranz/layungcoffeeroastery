@@ -137,13 +137,6 @@ export function FullMenuClient() {
             >
               Event &amp; Venue
             </Link>
-            <Link
-              href="/order"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-[#D95B26] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#BF4C1C]"
-            >
-              Pesan Meja
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
           </nav>
 
           <button
@@ -179,16 +172,6 @@ export function FullMenuClient() {
                 Event &amp; Reservasi Ruang
               </Link>
             </div>
-            <div className="mt-3 border-t border-[#E6E1DA] pt-3">
-              <Link
-                href="/order"
-                onClick={() => setMobileNavOpen(false)}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#D95B26] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white"
-              >
-                Pesan Meja
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
           </div>
         )}
       </header>
@@ -213,7 +196,7 @@ export function FullMenuClient() {
             <button
               type="button"
               onClick={() => void fetchMenu()}
-              className="inline-flex items-center gap-2 rounded-full border border-[#E6E1DA] bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#161514] transition-colors hover:border-[#161514]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#E6E1DA] bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#161514] transition-colors hover:border-[#161514]"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -221,13 +204,9 @@ export function FullMenuClient() {
               />
               Muat Ulang
             </button>
-            <Link
-              href="/order"
-              className="inline-flex items-center gap-2 rounded-full bg-[#161514] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#D95B26]"
-            >
-              Pesan dari Meja
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <span className="font-mono text-xs text-[#6B655F]">
+              Scan QR di meja saat berkunjung untuk langsung memesan
+            </span>
           </div>
         </div>
 
@@ -478,9 +457,6 @@ export function FullMenuClient() {
             </Link>
             <Link href="/events" className="transition-colors hover:text-white">
               Event
-            </Link>
-            <Link href="/order" className="transition-colors hover:text-white">
-              Pesan Meja
             </Link>
           </div>
         </div>
